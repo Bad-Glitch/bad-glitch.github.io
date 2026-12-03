@@ -78,7 +78,7 @@ function home(){
   <div class="card"><h2>Start your exam</h2>
   <p class="m">Enter your full name and the access code you received from your instructor. ${EXAM_N} questions, 90 minutes, no feedback until the end. Copying is disabled, and leaving this window is recorded — after ${MAXSW} times the exam is submitted automatically.</p>
   <input type="text" id="nm" placeholder="Your full name" maxlength="60" style="margin-bottom:8px">
-  <input type="text" id="cd" placeholder="Access code (8 groups of 4)" maxlength="39" autocapitalize="characters" autocomplete="off">
+  <input type="text" id="cd" placeholder="Access code (8 groups of 4)" maxlength="100" autocapitalize="characters" autocomplete="off">
   <div id="er" class="m" style="color:var(--bad);margin-top:8px"></div>
   <button class="p" id="go" style="margin-top:8px;width:100%">Start exam</button></div><div class="foot">BADGLITCH × NETRIDERS ACADEMY</div>`;
   if(old&&!old.done)rs.onclick=async()=>{
