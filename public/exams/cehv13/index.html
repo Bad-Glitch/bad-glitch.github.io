@@ -58,10 +58,11 @@ const BANK=JSON.parse(decodeURIComponent(escape(atob('W3sibiI6NCwicSI6IkEgbW9iaW
 const EXAM_N=125,EXAM_SEC=4*3600,PASS=70;
 const SHOW_REVIEW=false;/* true = students see correct answers after submitting */
 const h53=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
-const CODES=["dh4wwm25ta", "24xs9t90rk5", "1jvwxd7d4h1", "148ovs3i5m7", "qm531y8oou", "1c6q7g8q7sz", "qd7tid30v6", "20l72um1ch9", "dzfbyk8u1h", "2f1nyo8rddi", "1ukjx93ifjo", "rcosjw6fc", "245iv8rkj7e", "13qy26q3j7j", "27m7lmmziau", "1qbhn5gauc9", "1mbvtqxgux0", "15pj8s2nkij", "8yxa86d3e1", "caheux4j1y", "dzvspeuyko", "27auq05p8jh", "200eabd25pr", "xmvycpt12g", "2gn27vyo5kj", "21ymr3c5048", "2d3n7bht7p", "ayqqyrx0xk", "20w6uwn85ax", "173fbokl78z", "qyjzr9uvp6", "21zqcb50gj7", "q7q40wxdna", "1oyhkdzh415", "1i88ybxurrp", "1omx5o73wxx", "k5mkhnj35e", "1w3oxj6hz0r", "k9460aevr3", "1hvr2dewgek", "1jl4jnidjd", "2fpgmxa04t1", "15vu6hw3584", "1s7sozn2ism", "1ycns9zzees", "22h6l4x066t", "1c13hv5rz6m", "pbg3rkv0zz", "1cuhbvxb1ck", "1xxv5xubj4", "1z5fqgz6tlv", "1sf8z76i8fq", "28lox4cqjwu", "zb9ys1n2ty", "1ge6rjrcq63", "15u2lpnijb7", "2pkcyk65de", "171tc5ccpc2", "1ad88hsz3jo", "1816dhcrat7", "1jcb0ky390p", "16qakhzyxso", "1f7mlwgsvhj", "29cyio7agl5", "ao9w7jagkc", "m2wlq1kd20", "23vjun6jv64", "22baelwq536", "11fp5jvuzw", "2kik3witbt", "1rjufau7jk", "10a8sluetwk", "5bhc39uhtx", "1pvioxthwzj", "268iuw5qd45", "mpvv7d5ziu", "1n7aru9pu92", "k2xwaysy4z", "fexzb1su08", "1lhwiolc014", "wqxbuzghfq", "28dzgtm6lnk", "11glxe2a09i", "2fr312levcp", "1rty6soxcx0", "1b0xzfxwdvp", "oq5xang42f", "1lgnnkm8b8r", "mhb7ikbk4t", "1ssz0hgxcs0", "17f72reeonc", "1k1u8vdh0ci", "4fm771x0i4", "2e2bm4sz5p5", "22xxm3nryny", "u8dyi3lx6t", "rfe5ootgim", "xcn99dpoa4", "2aov9oe44wa", "19u1ejhg39l"];
 const TOPICS=["Ethical Hacking Fundamentals", "Footprinting & Reconnaissance", "Scanning Networks", "Enumeration", "Vulnerability Analysis", "System Hacking", "Malware Threats", "Sniffing & MITM", "Social Engineering", "Denial of Service", "Session Hijacking", "IDS, Firewalls & Honeypots", "Web Server Attacks", "Web Application Attacks", "SQL Injection", "Wireless Attacks", "Mobile Platform Attacks", "IoT & OT Attacks", "Cloud Computing", "Cryptography"];
 const TIPS=["Review the CIA triad, hacking phases, the cyber kill chain, MITRE ATT&CK, risk concepts, and key laws and standards (GDPR, HIPAA, PCI DSS, ISO 27001).", "Revise passive vs active reconnaissance, OSINT tools (Maltego, Shodan, theHarvester, Sherlock), WHOIS and DNS lookups, Google dorking and social-media profiling.", "Practice Nmap scan types and flags, TCP flag behaviour (SYN, ACK, FIN, Xmas, Null, idle scans), host discovery, banner grabbing and OS fingerprinting.", "Review enumeration of NetBIOS/SMB, SNMP, LDAP, NFS, SMTP, DNS and NTP, tools like enum4linux, nbtstat and snmpwalk, and how null sessions work.", "Study the vulnerability management lifecycle, CVSS scoring, CVE/CWE databases, scanner types (Nessus, OpenVAS, Nikto) and how to handle false positives.", "Revise password attacks (brute force, rainbow tables, pass-the-hash), Windows and Linux privilege escalation, persistence, steganography and covering tracks.", "Review malware types and behaviours (trojans, worms, ransomware, fileless), obfuscation and AV evasion, and static vs dynamic malware analysis.", "Study ARP/DNS poisoning, MAC flooding, DHCP attacks, MITM techniques, Wireshark/tcpdump filters and the countermeasures for each.", "Revise social-engineering techniques (phishing variants, pretexting, tailgating, baiting, vishing), insider threats and how awareness training and policy reduce risk.", "Review DoS vs DDoS, volumetric, protocol and application-layer attacks (SYN flood, Smurf, Slowloris), amplification, botnets and mitigation strategies.", "Study session hijacking steps, cookie theft, session fixation, TCP sequence prediction, replay and MITB attacks, and session-management defences.", "Review IDS/IPS and firewall types, honeypots, Snort rules, evasion techniques (fragmentation, tunneling, obfuscation) and how to detect them.", "Revise web-server attacks (directory traversal, misconfiguration, response splitting, cache poisoning, defacement) and hardening and patch-management practice.", "Practice the OWASP Top 10: XSS, CSRF, SSRF, IDOR, injection flaws, insecure deserialization, file upload and API security.", "Review SQL injection types (union, error-based, blind, time-based, second-order, out-of-band), sqlmap usage and defences like parameterized queries.", "Study Wi-Fi encryption (WEP, WPA/WPA2/WPA3), evil twin, deauthentication, WPS and KRACK attacks, Bluetooth attacks and the aircrack-ng workflow.", "Revise OWASP Mobile Top 10, Android and iOS security models, rooting/jailbreaking risks, insecure storage and communication, and MDM/BYOD controls.", "Review IoT and OT/ICS architecture and protocols (MQTT, Modbus, DNP3), common IoT attacks (Mirai-style botnets), firmware analysis and network segmentation.", "Study cloud service and deployment models, the shared-responsibility model, misconfigured storage, IAM abuse, container and serverless risks and cloud security tools.", "Revise symmetric vs asymmetric algorithms, hashing, PKI and certificates, TLS, digital signatures, key exchange, and attacks like Heartbleed and POODLE."];
 const MODELS=[[4,5,8,12,14,16,19,20,23,33,34,35,38,40,45,48,50,54,61,63,68,70,71,73,82,85,89,92,93,99,101,103,106,107,111,114,116,117,125,133,139,141,142,143,154,155,156,161,170,175,176,178,180,181,185,190,191,193,197,198,199,202,203,207,208,211,214,217,218,222,230,234,238,245,246,248,254,255,260,261,265,266,267,268,269,270,272,273,276,305,307,315,320,333,337,338,344,356,369,370,409,414,420,441,451,458,467,469,470,477,489,493,500,510,516,526,537,539,544,559,570,572,578,581,624]];
+const API_BASE='https://examverificationapi-mcfv80uk.back4.app';
+const RESOURCE_ID='exam_300ed68edddcb14b';
 const app=document.getElementById('app');let S=null,tick=null;
 const KEY='ceh13sim_v1';
 const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -73,28 +74,60 @@ function fmt(s){s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/6
 function home(){
   clearInterval(tick);const old=ld();
   app.innerHTML=`<div class="hero"><div class="brand"><span class="logo">BG</span><span>BadGlitch × Netriders</span></div><h1>CEH v13 Exam Simulator</h1><div class="sub">Certified Ethical Hacker · full-length exam simulation</div><div class="chips"><span>${EXAM_N} questions</span><span>4 hours</span><span>Pass ${PASS}%</span></div></div>
-  ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${esc(old.name||'Student')} · ${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div></div>`:''}
+  ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${esc(old.name||'Student')} · ${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div><div id="resumeError" class="m" style="color:var(--bad);margin-top:8px"></div></div>`:''}
   <div class="card"><h2>Start your exam</h2>
   <p class="m">Enter your full name and the access code you received from your instructor. ${EXAM_N} questions, 4 hours, no feedback until the end. Copying is disabled, and leaving this window is recorded — after ${MAXSW} times the exam is submitted automatically.</p>
   <input type="text" id="nm" placeholder="Your full name" maxlength="60" style="margin-bottom:8px">
   <input type="text" id="cd" placeholder="Access code (CEH-XXXX-XXXX)" maxlength="20" autocapitalize="characters" autocomplete="off">
   <div id="er" class="m" style="color:var(--bad);margin-top:8px"></div>
   <button class="p" id="go" style="margin-top:8px;width:100%">Start exam</button></div><div class="foot">BADGLITCH × NETRIDERS ACADEMY</div>`;
-  if(old&&!old.done)rs.onclick=()=>{S=old;run()};
+  if(old&&!old.done)rs.onclick=async()=>{
+    const resumeError=document.getElementById('resumeError');
+    const sessionToken=localStorage.getItem(KEY+'_session');
+    if(!sessionToken){resumeError.textContent='This attempt has no valid activation session. Please contact your instructor.';return}
+    rs.disabled=true;
+    try{
+      const response=await fetch(`${API_BASE}/api/sessions/current`,{headers:{Authorization:`Bearer ${sessionToken}`}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.valid||data.session?.resource_id!==RESOURCE_ID){
+        resumeError.textContent='Your activation session is invalid or expired. Please contact your instructor.';
+        return;
+      }
+      S=old;run();
+    }catch(error){
+      resumeError.textContent='Could not verify your session. Check your internet connection and try again.';
+    }finally{rs.disabled=false}
+  };
   go.onclick=async()=>{
     const name=nm.value.trim(),c=cd.value.toUpperCase().replace(/\s+/g,'');
     if(name.length<3){er.textContent='Please enter your full name.';return}
-    const ix=CODES.indexOf(h53('ceh13|'+c));
-    if(ix<0){er.textContent='Invalid access code.';return}
-    if(used().includes(c)){er.textContent="This code was already used on this device. Use 'Resume exam' if you have an unfinished attempt.";return}
 
     const m=0;
     const qs=shuf(MODELS[m]).map(k=>{const q=BANK.find(x=>x.n===k);const ord=shuf([0,1,2,3]);return{n:q.n,t:q.t,q:q.q,o:ord.map(i=>q.o[i]),a:ord.indexOf(q.a)}});
-    S={name,code:c,model:m+1,md:'exam',qs,ans:{},fl:{},i:0,end:Date.now()+EXAM_SEC*1000,done:false,t0:Date.now(),sw:0,al:[]};
-    try{localStorage.setItem(KEY+'_u',JSON.stringify(used().concat(c)))}catch(e){}
+    go.disabled=true;
+    er.textContent='Verifying activation code...';
+    let activationSessionId=null;
+    try{
+      const response=await fetch(`${API_BASE}/api/activation/activate`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({studentName:name,activationCode:c,serviceType:'EXAM',resourceId:RESOURCE_ID})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.sessionToken||!data.session?.id){
+        er.textContent=data.message||'Activation failed. Check the code and try again.';
+        return;
+      }
+      activationSessionId=data.session.id;
+      localStorage.setItem(KEY+'_session',data.sessionToken);
+    }catch(error){
+      er.textContent='Could not contact the activation server. Check your internet connection and try again.';
+      return;
+    }finally{go.disabled=false}
+
+    S={name,sessionId:activationSessionId,model:m+1,md:'exam',qs,ans:{},fl:{},i:0,end:Date.now()+EXAM_SEC*1000,done:false,t0:Date.now(),sw:0,al:[]};
     sv();try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}run()}
 }
-const used=()=>{try{return JSON.parse(localStorage.getItem(KEY+'_u')||'[]')}catch(e){return[]}};
 function run(){
   clearInterval(tick);
   if(S.md==='exam'){tick=setInterval(()=>{const l=Math.round((S.end-Date.now())/1000);const t=document.getElementById('tm');if(t){t.textContent=fmt(l);t.classList.toggle('low',l<600)}alerts(l);if(l<=0)finish()},1000)}
@@ -134,7 +167,7 @@ function finish(){
   clearInterval(tick);const w=document.getElementById('wn');if(w)w.remove();const tt=document.getElementById('tt');if(tt)tt.remove();S.done=true;S.tEnd=Date.now();sv();result()
 }
 const topicStats=()=>{const m={};S.qs.forEach((q,i)=>{if(q.t===undefined)return;const o=m[q.t]||(m[q.t]={n:0,c:0});o.n++;if(S.ans[i]===q.a)o.c++});return Object.keys(m).map(k=>({t:+k,n:m[k].n,c:m[k].c,p:Math.round(m[k].c/m[k].n*100)})).filter(x=>x.n>=3).sort((a,b)=>a.p-b.p||b.n-a.n)};
-const certId=()=>'BG-'+h53([S.name,S.code,score(),S.tEnd].join('|')).slice(0,8).toUpperCase();
+const certId=()=>'BG-'+h53([S.name,S.sessionId,score(),S.tEnd].join('|')).slice(0,8).toUpperCase();
 function sig(c,x,y){c.save();c.translate(x,y);c.transform(1,0,-.2,1,0,0);c.strokeStyle='#3d0b20';c.lineCap='round';c.lineJoin='round';
  const P=()=>{c.beginPath();c.moveTo(0,8);c.bezierCurveTo(22,-28,44,-86,64,-90);c.bezierCurveTo(82,-92,82,-30,96,10);
   c.moveTo(24,-24);c.bezierCurveTo(70,-48,110,-40,150,-30);c.bezierCurveTo(162,-52,178,-8,194,-32);c.bezierCurveTo(208,-56,226,-10,242,-30);
