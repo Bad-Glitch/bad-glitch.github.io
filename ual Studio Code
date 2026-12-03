@@ -1,0 +1,222 @@
+[1mdiff --git a/src/components/ArchivePanel.astro b/src/components/ArchivePanel.astro[m
+[1mindex d1511cd..5086ada 100644[m
+[1m--- a/src/components/ArchivePanel.astro[m
+[1m+++ b/src/components/ArchivePanel.astro[m
+[36m@@ -32,6 +32,11 @@[m [mif (Array.isArray(categories) && categories.length > 0) {[m
+     );[m
+ }[m
+ [m
+[32m+[m[32mconst isCoursesCategory =[m
+[32m+[m[32m    Array.isArray(categories) &&[m
+[32m+[m[32m    categories.length === 1 &&[m
+[32m+[m[32m    categories[0] === "Courses Notes";[m
+[32m+[m
+ /*[m
+  * Courses[m
+  */[m
+[36m@@ -57,49 +62,17 @@[m [mconst courseDescription = "Learn. Practice. Master.";[m
+ function getCourseImage(courseName: string): string {[m
+     const name = courseName.toLowerCase().replace(/[^a-z0-9]/g, "");[m
+ [m
+[31m-    if (name.includes("emapt")) {[m
+[31m-        return "/images/course-covers/eMAPT.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("eais")) {[m
+[31m-        return "/images/course-covers/eAIS.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("oscp")) {[m
+[31m-        return "/images/course-covers/OSCP-plus.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("ceh")) {[m
+[31m-        return "/images/course-covers/CEHv13.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("ewptx")) {[m
+[31m-        return "/images/course-covers/eWPTXv3.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("cysa")) {[m
+[31m-        return "/images/course-covers/CySA-plus.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("ecthp")) {[m
+[31m-        return "/images/course-covers/eCTHPv3.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("ecir")) {[m
+[31m-        return "/images/course-covers/eCIR.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("security")) {[m
+[31m-        return "/images/course-covers/Security-plus.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("ejpt")) {[m
+[31m-        return "/images/course-covers/eJPTv2.png";[m
+[31m-    }[m
+[31m-[m
+[31m-    if (name.includes("ewptv2")) {[m
+[31m-        return "/images/course-covers/eWPTv2.png";[m
+[31m-    }[m
+[32m+[m[32m    if (name.includes("emapt")) return "/images/course-covers/eMAPT.png";[m
+[32m+[m[32m    if (name.includes("eais")) return "/images/course-covers/eAIS.png";[m
+[32m+[m[32m    if (name.includes("oscp")) return "/images/course-covers/OSCP-plus.png";[m
+[32m+[m[32m    if (name.includes("ceh")) return "/images/course-covers/CEHv13.png";[m
+[32m+[m[32m    if (name.includes("ewptx")) return "/images/course-covers/eWPTXv3.png";[m
+[32m+[m[32m    if (name.includes("cysa")) return "/images/course-covers/CySA-plus.png";[m
+[32m+[m[32m    if (name.includes("ecthp")) return "/images/course-covers/eCTHPv3.png";[m
+[32m+[m[32m    if (name.includes("ecir")) return "/images/course-covers/eCIR.png";[m
+[32m+[m[32m    if (name.includes("security")) return "/images/course-covers/Security-plus.png";[m
+[32m+[m[32m    if (name.includes("ejpt")) return "/images/course-covers/eJPTv2.png";[m
+[32m+[m[32m    if (name.includes("ewptv2")) return "/images/course-covers/eWPTv2.png";[m
+ [m
+     return "/images/course-covers/eMAPT.png";[m
+ }[m
+[36m@@ -136,7 +109,7 @@[m [mfunction getCourseUrl(courseName: string): string {[m
+  * Build Course Cards[m
+  */[m
+ [m
+[31m-const courses = [[m
+[32m+[m[32mconst courses = isCoursesCategory ? [[m
+     ...Array.from([m
+         new Set([m
+             coursePosts[m
+[36m@@ -193,7 +166,7 @@[m [mconst courses = [[m
+         description: courseDescription,[m
+         countLabel: "Note Available",[m
+     })),[m
+[31m-];[m
+[32m+[m[32m] : [];[m
+ [m
+ const standaloneCourses = ["OSCP+", "CEHv13", "eWPTXv3", "eMAPT"];[m
+ [m
+[36m@@ -229,24 +202,21 @@[m [mconst groups: { year: number; posts: typeof standalonePosts }[] = (() => {[m
+ [m
+ function formatDate(date: Date) {[m
+     const month = (date.getMonth() + 1).toString().padStart(2, "0");[m
+[31m-    const day = date.getDate().toString().padStart(2, "0");[m
+[32m+[m[32m    const day = (date.getDate() + 1).toString().padStart(2, "0");[m
+ [m
+     return `${month}-${day}`;[m
+ }[m
+ [m
+[31m-function formatTag(tag: string[]) {[m
+[32m+[m[32mfunction formatTag(tag: string[] = []) {[m
+     return tag.map((t) => `#${t}`).join(" ");[m
+ }[m
+ ---[m
+ [m
+ <div class="card-base px-5 py-6 md:px-8">[m
+ [m
+[31m-    <!-- All Course Cards -->[m
+     {[m
+         courses.length > 0 && ([m
+             <div class="mb-8">[m
+[31m-[m
+[31m-                <!-- Courses Header -->[m
+                 <div class="flex flex-row w-full items-center h-[3.75rem] mb-4">[m
+                     <div class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75">[m
+                         Courses[m
+[36m@@ -261,9 +231,7 @@[m [mfunction formatTag(tag: string[]) {[m
+                     </div>[m
+                 </div>[m
+ [m
+[31m-                <!-- Responsive Courses Grid -->[m
+                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">[m
+[31m-[m
+                     {courses.map((course) => ([m
+                         <a[m
+                             href={course.href}[m
+[36m@@ -277,8 +245,6 @@[m [mfunction formatTag(tag: string[]) {[m
+                             class="group btn-plain !block w-full h-full rounded-xl hover:text-[initial]"[m
+                         >[m
+                             <div class="flex flex-col h-full min-h-[330px] overflow-hidden rounded-xl border border-[var(--line-color)] transition-all duration-300 group-hover:border-[var(--primary)] group-hover:bg-[var(--btn-plain-bg-hover)]">[m
+[31m-[m
+[31m-                                <!-- Course Cover -->[m
+                                 <div class="relative w-full h-40 overflow-hidden bg-[var(--btn-plain-bg-hover)]">[m
+                                     <img[m
+                                         src={course.image}[m
+[36m@@ -288,11 +254,8 @@[m [mfunction formatTag(tag: string[]) {[m
+                                     />[m
+                                 </div>[m
+ [m
+[31m-                                <!-- Course Information -->[m
+                                 <div class="flex flex-col flex-1 justify-between p-4">[m
+[31m-[m
+                                     <div>[m
+[31m-                                        <!-- Course Name -->[m
+                                         <div class="flex items-center gap-3">[m
+                                             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--btn-plain-bg-hover)] font-bold text-xs group-hover:bg-[var(--primary)] group-hover:text-white transition-all">[m
+                                                 {course.name}[m
+[36m@@ -303,7 +266,6 @@[m [mfunction formatTag(tag: string[]) {[m
+                                             </div>[m
+                                         </div>[m
+ [m
+[31m-                                        <!-- Description -->[m
+                                         <div class="mt-4">[m
+                                             <div class="text-sm text-50 leading-relaxed">[m
+                                                 {course.description}[m
+[36m@@ -315,22 +277,18 @@[m [mfunction formatTag(tag: string[]) {[m
+                                         </div>[m
+                                     </div>[m
+ [m
+[31m-                                    <!-- View Course -->[m
+                                     <div class="flex justify-end items-center mt-4 text-sm text-30 group-hover:text-[var(--primary)] transition-all">[m
+                                         View Course →[m
+                                     </div>[m
+[31m-[m
+                                 </div>[m
+                             </div>[m
+                         </a>[m
+                     ))}[m
+[31m-[m
+                 </div>[m
+             </div>[m
+         )[m
+     }[m
+ [m
+[31m-    <!-- Regular Posts (Outside Courses Notes) -->[m
+     {[m
+         groups.map((group) => ([m
+             <div>[m
+[36m@@ -355,13 +313,10 @@[m [mfunction formatTag(tag: string[]) {[m
+                         class="group btn-plain !block h-10 w-full rounded-lg hover:text-[initial]"[m
+                     >[m
+                         <div class="flex flex-row justify-start items-center h-full">[m
+[31m-[m
+[31m-                            <!-- Date -->[m
+                             <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">[m
+                                 {formatDate(post.data.published)}[m
+                             </div>[m
+ [m
+[31m-                            <!-- Dot and Line -->[m
+                             <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">[m
+                                 <div[m
+                                     class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5[m
+[36m@@ -373,7 +328,6 @@[m [mfunction formatTag(tag: string[]) {[m
+                                 ></div>[m
+                             </div>[m
+ [m
+[31m-                            <!-- Post Title -->[m
+                             <div[m
+                                 class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold[m
+                                 group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)][m
+[36m@@ -382,7 +336,6 @@[m [mfunction formatTag(tag: string[]) {[m
+                                 {post.data.title}[m
+                             </div>[m
+ [m
+[31m-                            <!-- Tag List -->[m
+                             <div[m
+                                 class="hidden md:block md:w-[15%] text-left text-sm transition[m
+                                 whitespace-nowrap overflow-ellipsis overflow-hidden[m
+[36m@@ -390,7 +343,6 @@[m [mfunction formatTag(tag: string[]) {[m
+                             >[m
+                                 {formatTag(post.data.tags)}[m
+                             </div>[m
+[31m-[m
+                         </div>[m
+                     </a>[m
+                 ))}[m
