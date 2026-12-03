@@ -58,10 +58,11 @@ const BANK=JSON.parse(decodeURIComponent(escape(atob('W3sibiI6NiwidCI6MCwicSI6Ik
 const EXAM_N=85,EXAM_SEC=120*60,PASS=75;
 const SHOW_REVIEW=false;/* true = students see correct answers after submitting */
 const h53=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
-const CODES=["1tcxdh0seo2", "1fycxdum7zg", "1czmy4ncf47", "3798odc6g0", "186nm282nny", "n2g54kbwob", "2byh06qz8e0", "169ph23vyjz", "1qzu22qkio9", "7wims1xpnd", "1bbjsxz56g5", "1rqja65jjqw", "a7ghvw6y3q", "9nbnlw58eh", "11e0j98kk", "1j7vyqvzdjy", "yi62okjsmw", "8vh2fi0xgf", "pexr7k8t30", "1g0opikmxk8", "9mx6lb5qye", "1oplyauy8bk", "1lg3vku7h4i", "2g6kyjzd9vv", "1vw180eahus", "6ol69pl2to", "eqtrjc2qg", "18prrj6p1ss", "1r33ukyfcdr", "10okvokefy5", "ghfwyl38h9", "2ckzol8alyu", "1tpin5qz4jk", "4t2a29b465", "j25yfsyola", "238rrdbbmko", "a16v80wra6", "1ydc135975m", "139ovj10ezt", "amhqmm4emr", "1wkvd99dsr", "1x7hpivxlru", "kdifgn7icl", "140j07oq2s1", "2b5kl9o0sp4", "ettbm3adq7", "1ect5baqvts", "7u2cd24vh6", "wdryo2knek", "3v5nbsppei", "21ogyvy1kr3", "8ojs2z0y6k", "c6hzziufkh", "261v21rerir", "5r3ga5vnoz", "1i5dkvgdrwf", "eh2okt7wg5", "1hdbki8f5ip", "1lcrkhdysrp", "238158aeubd", "28viy27cfwf", "2071mf9p12h", "11vmkdfjb5g", "27zb18kz5w4", "jww3blwc31", "1f7680x7vbv", "2bdobsoc8cn", "ao5xxqsghd", "3iu6ub7puz", "1pul3ngfxwh", "txigs1o8s7", "x1dbmmers", "2bytpo926bm", "1o1dfsi5087", "29w4f6jf6jr", "omcyr1fc6", "28tcd0o945m", "br5t7nk631", "6dzcd9n5us", "1b8ddjn7wuz", "wtgwzq46lg", "1lrurz8cjki", "ec9xjqr5ai", "6joyxuyi9", "ytq7dvm7md", "18j12z61ods", "k2hx92c2fi", "1sodf8j57oi", "2egb6ajyuaa", "2bopdialipb", "wfj53ghwlp", "1ufbdfceuyp", "280oq1204h8", "29ninchxl0d", "jix0crxhyx", "1mlrzgg0aqc", "1fxapc50bof", "1pxj3xeiob0", "2b2jk2475wx", "1sbic2gay3t", "3qdwbg3kiv", "mr86nrqg6h", "203f7tcie1i", "209u8trubw1", "1zcktbe6v6l", "wrl4hfin06", "6tzfuj21k7", "b3auyubldw", "1akwh136w81", "10qdo7sonab", "25k5uczh39g", "24epf5dt37y", "2oizwtaosk", "2f5nbag9jhd", "10jde5bnd9u", "1jcy91x1bny", "23ikvhgku0o", "28c2lb5dt2a", "9ni3a1cmt7", "1gl6i5bonba", "clhhs8ra3n", "20i787kkxhe", "1lywpdqb9fg", "eycsdn9x3k", "1hxkbsley41", "230doilffgc", "1knomio0fri", "18md87n2dl7", "1ir7wi4a9eo", "b2p4ig9x66", "161flfa72vw", "26c42avp141", "c0b5h98vsn", "26bhxfnlkd4", "1e8e0ikph32", "1vs9danjyi", "29sw43temwh", "lgtat5molt", "1dfc2je7axo", "1hltr4leexy", "1au7yhtcosr", "23e6p309ftc", "2eb6k2hsuo", "1072dkrg797", "2emaad9b1oc", "zu20fjubvo", "16pqsxnlqv8", "2qd82is0sb", "19gei12gqe0", "1s8zf97vvuf", "1g79kc7wr4n", "q8ecv4hsiw", "11ajrg3ge4j", "1t59jvv2xaj", "wxb0gmoswh", "24d65ai5j0m", "kq6ncrueew", "7rmmoiudz8", "26jtrst26", "250pw18pob", "1wkcrhzeaef", "tuco0nwpim", "10fidl7b54m", "1a9tps0xlzu", "1qx2h5i52us", "vuogvl7qha", "1o1gr14pb7b", "sx34zfpemc", "3tt9p4qzsq", "1mnicbmd08v", "vfnrmmtb8v", "1jg3h2vvjre", "k57176cxlq", "19agcsbundr", "jegv7fr0m3", "1sjufy1bam8", "hyavy9tfp4", "1bjghpik9tm", "23rrsa61tl7", "w1dwjee87y", "1m2cjpoo3up", "15qomcaxkc5", "13st2hqwwd2", "13zp4wqaaad", "112t39o6zu0", "2l0f6y8e78", "2fh4mic212u", "srem79alpm", "y5ch60zhv3", "1ik5ujkft31", "1uj4mb9oaa1", "wnbbj6tac5", "5whi5otris", "68j3p3hfup", "1tkzdikmrgg", "vj4rwpnlcj", "1du95b0z98c", "28deg643e5u", "149e2wohw6f", "zhgoplqnth"];
 const TOPICS=["Security Operations", "Vulnerability Management", "Incident Response & Management", "Threat & Vulnerability Intelligence", "Security Architecture & Tool Sets"];
 const TIPS=["Review log and traffic analysis (SIEM, Wireshark, regex), indicators of compromise, malware analysis, SOC processes and KPIs (MTTD, MTTR), automation (SOAR, APIs, JSON), and the lessons-learned cycle.", "Study scan types (credentialed vs non-credentialed, agent-based, active vs passive), CVSS and prioritization, validation, remediation inhibitors, compensating controls, patching and risk responses (mitigate, accept, transfer, avoid).", "Revise the incident response lifecycle (preparation, detection, containment, eradication, recovery, lessons learned), evidence handling and chain of custody, forensic imaging, reporting and notification duties.", "Review threat intelligence sources and sharing (ISACs, STIX/TAXII), frameworks (Cyber Kill Chain, MITRE ATT&CK, Diamond Model), adversary emulation, threat hunting, and red/blue/purple team roles.", "Study security tool sets (EDR, DLP, SIEM, WAF, sandboxing), zero trust and microsegmentation, system hardening, the Windows registry and configuration, and tooling such as OWASP ZAP and Wireshark."];
 const MODELS=[[6,20,27,37,39,40,45,55,72,74,81,84,85,89,95,102,111,112,122,134,135,137,138,143,155,160,169,170,174,176,179,185,186,188,194,202,217,224,228,235,236,239,241,244,247,253,254,259,267,272,273,285,286,294,304,312,315,320,324,326,330,332,341,345,348,365,379,392,396,397,403,408,412,414,425,428,431,435,437,439,451,452,457,460,461]];
+const API_BASE='https://examverificationapi-mcfv80uk.back4.app';
+const RESOURCE_ID='exam_4f312173eaf2c9f1';
 const app=document.getElementById('app');let S=null,tick=null;
 const KEY='cs003sim_v1';
 const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -73,28 +74,60 @@ function fmt(s){s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/6
 function home(){
   clearInterval(tick);const old=ld();
   app.innerHTML=`<div class="hero"><div class="brand"><span class="logo">BG</span><span>BadGlitch × Netriders</span></div><h1>CySA+ CS0-003 Exam Simulator</h1><div class="sub">CompTIA CySA+</div><div class="chips"><span>${EXAM_N} questions</span><span>120 minutes</span><span>Pass ${PASS}%</span></div></div>
-  ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${esc(old.name||'Student')} · ${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div></div>`:''}
+  ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${esc(old.name||'Student')} · ${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div><div id="resumeError" class="m" style="color:var(--bad);margin-top:8px"></div></div>`:''}
   <div class="card"><h2>Start your exam</h2>
   <p class="m">Enter your full name and the access code you received from your instructor. ${EXAM_N} questions, 120 minutes, no feedback until the end. Copying is disabled, and leaving this window is recorded — after ${MAXSW} times the exam is submitted automatically.</p>
   <input type="text" id="nm" placeholder="Your full name" maxlength="60" style="margin-bottom:8px">
   <input type="text" id="cd" placeholder="Access code (CYS-XXXX-XXXX)" maxlength="20" autocapitalize="characters" autocomplete="off">
   <div id="er" class="m" style="color:var(--bad);margin-top:8px"></div>
   <button class="p" id="go" style="margin-top:8px;width:100%">Start exam</button></div><div class="foot">BADGLITCH × NETRIDERS ACADEMY</div>`;
-  if(old&&!old.done)rs.onclick=()=>{S=old;run()};
+  if(old&&!old.done)rs.onclick=async()=>{
+    const resumeError=document.getElementById('resumeError');
+    const sessionToken=localStorage.getItem(KEY+'_session');
+    if(!sessionToken){resumeError.textContent='This attempt has no valid activation session. Please contact your instructor.';return}
+    rs.disabled=true;
+    try{
+      const response=await fetch(`${API_BASE}/api/sessions/current`,{headers:{Authorization:`Bearer ${sessionToken}`}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.valid||data.session?.resource_id!==RESOURCE_ID){
+        resumeError.textContent='Your activation session is invalid or expired. Please contact your instructor.';
+        return;
+      }
+      S=old;run();
+    }catch(error){
+      resumeError.textContent='Could not verify your session. Check your internet connection and try again.';
+    }finally{rs.disabled=false}
+  };
   go.onclick=async()=>{
     const name=nm.value.trim(),c=cd.value.toUpperCase().replace(/\s+/g,'');
     if(name.length<3){er.textContent='Please enter your full name.';return}
-    const ix=CODES.indexOf(h53('cs003|'+c));
-    if(ix<0){er.textContent='Invalid access code.';return}
-    if(used().includes(c)){er.textContent="This code was already used on this device. Use 'Resume exam' if you have an unfinished attempt.";return}
 
     const m=0;
     const qs=shuf(MODELS[m]).map(k=>{const q=BANK.find(x=>x.n===k);const ord=shuf([0,1,2,3]);return{n:q.n,t:q.t,q:q.q,o:ord.map(i=>q.o[i]),a:ord.indexOf(q.a)}});
-    S={name,code:c,model:m+1,md:'exam',qs,ans:{},fl:{},i:0,end:Date.now()+EXAM_SEC*1000,done:false,t0:Date.now(),sw:0,al:[]};
-    try{localStorage.setItem(KEY+'_u',JSON.stringify(used().concat(c)))}catch(e){}
+    go.disabled=true;
+    er.textContent='Verifying activation code...';
+    let activationSessionId=null;
+    try{
+      const response=await fetch(`${API_BASE}/api/activation/activate`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({studentName:name,activationCode:c,serviceType:'EXAM',resourceId:RESOURCE_ID})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.sessionToken||!data.session?.id){
+        er.textContent=data.message||'Activation failed. Check the code and try again.';
+        return;
+      }
+      activationSessionId=data.session.id;
+      localStorage.setItem(KEY+'_session',data.sessionToken);
+    }catch(error){
+      er.textContent='Could not contact the activation server. Check your internet connection and try again.';
+      return;
+    }finally{go.disabled=false}
+
+    S={name,sessionId:activationSessionId,model:m+1,md:'exam',qs,ans:{},fl:{},i:0,end:Date.now()+EXAM_SEC*1000,done:false,t0:Date.now(),sw:0,al:[]};
     sv();try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}run()}
 }
-const used=()=>{try{return JSON.parse(localStorage.getItem(KEY+'_u')||'[]')}catch(e){return[]}};
 function run(){
   clearInterval(tick);
   if(S.md==='exam'){tick=setInterval(()=>{const l=Math.round((S.end-Date.now())/1000);const t=document.getElementById('tm');if(t){t.textContent=fmt(l);t.classList.toggle('low',l<600)}alerts(l);if(l<=0)finish()},1000)}
@@ -134,7 +167,7 @@ function finish(){
   clearInterval(tick);const w=document.getElementById('wn');if(w)w.remove();const tt=document.getElementById('tt');if(tt)tt.remove();S.done=true;S.tEnd=Date.now();sv();result()
 }
 const topicStats=()=>{const m={};S.qs.forEach((q,i)=>{if(q.t===undefined)return;const o=m[q.t]||(m[q.t]={n:0,c:0});o.n++;if(S.ans[i]===q.a)o.c++});return Object.keys(m).map(k=>({t:+k,n:m[k].n,c:m[k].c,p:Math.round(m[k].c/m[k].n*100)})).filter(x=>x.n>=3).sort((a,b)=>a.p-b.p||b.n-a.n)};
-const certId=()=>'CY-'+h53([S.name,S.code,score(),S.tEnd].join('|')).slice(0,8).toUpperCase();
+const certId=()=>'CY-'+h53([S.name,S.sessionId,score(),S.tEnd].join('|')).slice(0,8).toUpperCase();
 function sig(c,x,y){c.save();c.translate(x,y);c.transform(1,0,-.2,1,0,0);c.strokeStyle='#3d0b20';c.lineCap='round';c.lineJoin='round';
  const P=()=>{c.beginPath();c.moveTo(0,8);c.bezierCurveTo(22,-28,44,-86,64,-90);c.bezierCurveTo(82,-92,82,-30,96,10);
   c.moveTo(24,-24);c.bezierCurveTo(70,-48,110,-40,150,-30);c.bezierCurveTo(162,-52,178,-8,194,-32);c.bezierCurveTo(208,-56,226,-10,242,-30);
