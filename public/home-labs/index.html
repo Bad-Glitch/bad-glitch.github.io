@@ -139,8 +139,8 @@ input.code{font-family:var(--mono);letter-spacing:.14em;font-size:1.05rem;border
    A resource with no downloadUrl is shown as "Coming soon".
    401/403 : { "message": "Invalid email or voucher code." }
    ===================================================================== */
-const API_BASE='';/* e.g. 'https://api.badglitch.example' */
-const ACCESS_ENDPOINT='/labs/access';
+const API_BASE=(window.BAD_GLITCH_CONFIG&&window.BAD_GLITCH_CONFIG.API_BASE||'').replace(/\\/+$/,'');
+const ACCESS_ENDPOINT='/labs/access';\nconst SESSION_ENDPOINT='/api/sessions/current';\nconst SESSION_STORAGE_KEY='bg_home_labs_session';\nfunction savedSession(){try{return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)||'null')}catch{return null}}\nfunction saveSession(token){try{localStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify({token}))}catch{}}\nfunction clearSession(){try{localStorage.removeItem(SESSION_STORAGE_KEY)}catch{}}
 
 class ApiError extends Error{constructor(m,status){super(m);this.status=status}}
 
@@ -264,7 +264,7 @@ function Header(){
 }
 function bindHeader(){
  document.getElementById('mb').onclick=e=>{const d=document.getElementById('dn'),o=d.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
- document.getElementById('nh').onclick=renderHome;document.getElementById('lo').onclick=()=>{ST.data=null;showAccess()};
+ document.getElementById('nh').onclick=renderHome;document.getElementById('lo').onclick=logoutStudent;\n}\nfunction logoutStudent(){clearSession();ST.data=null;showAccess();}
 }
 function showDashboard(data,email,preview=false){document.body.classList.add('in');ST={data:{...data,email:data.email||email},preview};renderHome()}
 function renderHome(){
