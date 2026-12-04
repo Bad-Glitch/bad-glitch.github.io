@@ -1,7 +1,6 @@
 // Home Labs API configuration.
-// DEVELOPMENT ONLY: points to the isolated Neon development branch.
-// Do not merge this value into production; replace it with the production API URL
-// only after the production backend has been provisioned and explicitly approved.
+// PRODUCTION: isolated Home Labs Neon production branch.
+// Exam Simulation continues to use its existing backend independently.
 window.BAD_GLITCH_CONFIG = {
-  API_BASE: "https://br-small-math-bdqcs26k-homelabs.compute.c-8.us-east-2.aws.neon.tech"
+  API_BASE: "https://br-weathered-breeze-bd7syzmv-homelabs.compute.c-8.us-east-2.aws.neon.tech"
 };
