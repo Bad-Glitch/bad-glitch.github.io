@@ -12,6 +12,5 @@ draft: false
 A private learning area for enrolled students. Access is provided by a one-time voucher issued by the instructor.
 
 - [Open the Home Labs student portal](/home-labs/)
-- [Home Labs administration](/home-labs/admin/) (authorized administrators only)
 
 Enter your registered email address and course voucher in the student portal. Your unlocked course materials will appear after the server verifies your access.
