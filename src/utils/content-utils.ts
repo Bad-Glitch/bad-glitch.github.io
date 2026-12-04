@@ -85,6 +85,8 @@ const rootCategories = [
     "RoadMap",
     "Web Client-Side",
     "Web Server-Side",
+    "Home Labs",
+
 ];
 
 const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
