@@ -85,6 +85,16 @@ input.code{font-family:var(--mono);letter-spacing:.14em;font-size:1.05rem;border
 .pill.ok{color:var(--ok);border-color:rgba(63,207,155,.35)}.pill.ok i{background:var(--ok)}
 .sn{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}.sn button{white-space:nowrap;border-radius:99px;padding:7px 16px;font-size:.9rem}
 .blk{margin-bottom:34px;scroll-margin-top:12px}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sim-card{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--glass);border:1px solid var(--bd);border-radius:var(--r);padding:18px 20px;backdrop-filter:blur(12px)}
+.sim-card:hover{border-color:rgba(212,65,95,.45)}
+.sim-info{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.sim-info .ico{flex:none;margin:0}
+.sim-text{min-width:0}
+.sim-text h3{margin:0 0 5px;font-size:1.02rem}
+.sim-text p{margin:0;color:var(--mut);font-size:.9rem}
+.sim-action,.sim-status{flex:none;white-space:nowrap}
+@media(max-width:620px){.sim-card{align-items:stretch;flex-direction:column}.sim-action{width:100%}}
 .sbar{display:flex;align-items:center;gap:10px;background:rgba(4,7,15,.6);border:1px solid var(--bd);border-radius:12px;padding:0 14px;margin-bottom:14px;color:var(--mut)}
 .sbar input{border:0;background:transparent;padding:13px 0;box-shadow:none}.sbar:focus-within{border-color:var(--ac2)}
 .mlist,.rlist{display:grid;gap:10px}
@@ -218,6 +228,34 @@ function CourseCard(c){
  return`<article class="cc"><span class="ico">${ic(c.icon,24)}</span><h3>${esc(c.name)}</h3><div class="ct">${esc(c.title)}</div><p>${esc(c.description)}</p><div class="meta"><span class="pill">${ic('layers',13)}${c.modules.length} modules</span>${l?`<span class="pill">${ic('flask',13)}${l} labs</span>`:''}</div><button class="primary" type="button" data-open="${esc(c.id)}">Explore course</button></article>`;
 }
 
+/* Exam simulations are separate from module labs.
+   This section is rendered only for a course returned by the access API.
+   The preview dashboard is intentionally excluded because it is not verified access. */
+const EXAM_SIMULATIONS={
+ oscp:{title:'OSCP Exam Simulation',description:'Practice your OSCP exam skills with this complete exam simulation environment. Open the Google Drive file and request access.',url:'https://drive.google.com/file/d/1EwqQ0RYmSre9obSrX-jBE3VQ7lGfeE23/view?usp=sharing'},
+ emapt:{title:'eMAPT Exam Simulation',description:'The full eMAPT exam simulation is still being prepared.',url:''},
+ ewptx:{title:'eWPTXv3 Exam Simulation',description:'The full eWPTXv3 exam simulation is still being prepared.',url:''},
+ ewptxv3:{title:'eWPTXv3 Exam Simulation',description:'The full eWPTXv3 exam simulation is still being prepared.',url:''},
+ eais:{title:'eAIS Exam Simulation',description:'The full eAIS exam simulation is still being prepared.',url:''}
+};
+function examSimulationForCourse(c){
+ const keys=[c.id,c.name].map(v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''));
+ const key=keys.find(v=>Object.prototype.hasOwnProperty.call(EXAM_SIMULATIONS,v));
+ return key?EXAM_SIMULATIONS[key]:null;
+}
+function ExamSimSection(c){
+ if(ST.preview)return'';
+ const sim=examSimulationForCourse(c);
+ if(!sim)return'';
+ return`<section class="blk" id="s-additional-resources">
+  <div class="sechead"><h2>Additional Resources</h2></div>
+  <div class="sim-grid"><article class="sim-card">
+   <div class="sim-info"><span class="ico sm">${ic('term',20)}</span><div class="sim-text"><h3>${esc(sim.title)}</h3><p>${esc(sim.description)}</p></div></div>
+   ${sim.url?`<a class="btn primary sim-action" href="${esc(sim.url)}" target="_blank" rel="noopener noreferrer">Request Access</a>`:'<span class="pill sim-status">Coming Soon</span>'}
+  </article></div>
+ </section>`;
+}
+
 /* Views */
 let ST={data:null,preview:false};
 function Header(){
@@ -243,6 +281,7 @@ function renderCourse(id){
  <section class="welcome"><div><h1>${esc(c.name)}</h1><p class="lead">${esc(c.title)}</p><p>${esc(c.description)}</p>${c.provider||c.instructor?`<p class="m2">${c.provider?'Provider: '+esc(c.provider):''}${c.provider&&c.instructor?' | ':''}${c.instructor?'Instructor: '+esc(c.instructor):''}</p>`:''}<div class="meta"><span class="pill">${ic('layers',13)}${c.modules.length} modules</span>${l?`<span class="pill">${ic('flask',13)}${l} labs</span>`:''}</div></div></section>
  <nav class="sn" aria-label="Course sections">${nav.map(n=>`<button type="button" data-go="${esc(n[0])}">${esc(n[1])}</button>`).join('')}</nav>
  ${c.sections.filter(s=>s.kind==='video').map(Section).join('')}
+ ${ExamSimSection(c)}
  <section class="blk" id="s-modules"><div class="sechead"><h2>Modules</h2></div><div class="sbar"><span>${ic('search',18)}</span><input id="q" type="search" placeholder="Search modules by name or number" aria-label="Search modules"></div><div id="ml" class="mlist"></div></section>
  ${c.unassigned.length?`<section class="blk" id="s-labs"><div class="sechead"><h2>Practical labs</h2><span>${c.unassigned.length} labs, not yet assigned to a module</span></div><div class="rlist">${c.unassigned.map(LabItem).join('')}</div></section>`:''}
  ${c.sections.filter(s=>s.kind!=='video').map(Section).join('')}<div class="foot">Bad Glitch Home Labs</div>`;
