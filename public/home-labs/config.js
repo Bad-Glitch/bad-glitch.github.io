@@ -1,5 +1,5 @@
-// Set API_BASE to the public HTTPS URL of the existing Back4App exam-verification-api container.
-// Keep this file free of secrets. The admin key is entered only in the private admin screen.
+// Home Labs API is isolated on the Neon home-labs-development branch.
+// This is a public API URL; never place ADMIN_API_KEY or database credentials here.
 window.BAD_GLITCH_CONFIG = {
-  API_BASE: ""
+  API_BASE: "https://br-small-math-bdqcs26k-homelabs.compute.c-8.us-east-2.aws.neon.tech"
 };
