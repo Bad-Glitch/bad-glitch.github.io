@@ -140,7 +140,7 @@ input.code{font-family:var(--mono);letter-spacing:.14em;font-size:1.05rem;border
    A resource with no downloadUrl is shown as "Coming soon".
    401/403 : { "message": "Invalid email or voucher code." }
    ===================================================================== */
-const API_BASE=(window.BAD_GLITCH_CONFIG&&window.BAD_GLITCH_CONFIG.API_BASE||'').replace(/\\/+$/,'');
+const API_BASE=(window.BAD_GLITCH_CONFIG&&window.BAD_GLITCH_CONFIG.API_BASE||'').replace(/\/+$/,'');
 const ACCESS_ENDPOINT='/labs/access';
 const SESSION_ENDPOINT='/api/home-labs/sessions/current';
 const SESSION_STORAGE_KEY='bg_home_labs_session';
