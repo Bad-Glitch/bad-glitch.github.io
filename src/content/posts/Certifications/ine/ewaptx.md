@@ -126,14 +126,6 @@ Although it's a multiple-choice exam, the questions are scenario-based and extre
 
 ---
 
-## eWPTXv3 Exam Simulation
-
-I have also prepared an **eWPTXv3 Exam Simulation** to help candidates practise applying the concepts covered in the course and assess their exam readiness.
-
-[Open the eWPTXv3 Exam Simulation](https://drive.google.com/file/d/1tZZuOmDjIB5mzRoPe-QXw5Cpb7HPZZ1e/view?usp=sharing)
-
----
-
 ## Labs & Practical Scenarios
 
 The labs provided during the course are extremely hands-on and reflect **real-world attack scenarios**. They helped me to:
