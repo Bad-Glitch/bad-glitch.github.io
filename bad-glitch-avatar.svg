@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bad Glitch monogram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14121c"/>
+      <stop offset="0.55" stop-color="#1c1019"/>
+      <stop offset="1" stop-color="#0c0d14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#a3243f" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#a3243f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a3243f"/>
+      <stop offset="0.6" stop-color="#e11d48"/>
+      <stop offset="1" stop-color="#ff5c7a"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="512" height="512" rx="48"/></clipPath>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#grid)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <!-- glitch accents -->
+    <rect x="0" y="112" width="140" height="6" fill="#22d3ee" opacity="0.45"/>
+    <rect x="352" y="392" width="160" height="6" fill="url(#bar)" opacity="0.8"/>
+    <rect x="28" y="404" width="64" height="3" fill="#22d3ee" opacity="0.35"/>
+    <!-- chromatic offset copies -->
+    <text x="256" y="300" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="196" letter-spacing="-14" fill="#e11d48" opacity="0.85" transform="translate(-8, 3)">BG</text>
+    <text x="256" y="300" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="196" letter-spacing="-14" fill="#22d3ee" opacity="0.55" transform="translate(8, -3)">BG</text>
+    <text x="256" y="300" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="196" letter-spacing="-14" fill="#f5f3f4">BG</text>
+    <!-- glitch slices -->
+    <rect x="96" y="226" width="320" height="9" fill="#0c0d14" opacity="0.9"/>
+    <rect x="120" y="226" width="150" height="4" fill="#ff5c7a" opacity="0.9"/>
+    <rect x="286" y="266" width="140" height="6" fill="#22d3ee" opacity="0.65"/>
+    <rect x="0" y="468" width="512" height="44" fill="url(#bar)" opacity="0.92"/>
+    <rect x="0" y="462" width="512" height="3" fill="#ff5c7a" opacity="0.5"/>
+  </g>
+</svg>

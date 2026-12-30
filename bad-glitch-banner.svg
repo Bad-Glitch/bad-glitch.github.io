@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bad Glitch banner">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d14"/>
+      <stop offset="0.45" stop-color="#1a0f18"/>
+      <stop offset="1" stop-color="#0a0c12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="52%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#a3243f" stop-opacity="0.34"/>
+      <stop offset="0.6" stop-color="#a3243f" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#a3243f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a3243f" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#e11d48"/>
+      <stop offset="0.7" stop-color="#ff5c7a"/>
+      <stop offset="1" stop-color="#a3243f" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <!-- horizontal glitch scanlines -->
+  <g opacity="0.5">
+    <rect x="0" y="212" width="420" height="2" fill="#22d3ee" opacity="0.35"/>
+    <rect x="1400" y="260" width="520" height="3" fill="#e11d48" opacity="0.55"/>
+    <rect x="180" y="790" width="360" height="2" fill="#e11d48" opacity="0.5"/>
+    <rect x="1260" y="830" width="660" height="2" fill="#22d3ee" opacity="0.3"/>
+  </g>
+  <!-- wordmark with chromatic split -->
+  <g font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="190" letter-spacing="18" text-anchor="middle">
+    <text x="952" y="542" fill="#e11d48" opacity="0.8">BAD GLITCH</text>
+    <text x="968" y="534" fill="#22d3ee" opacity="0.45">BAD GLITCH</text>
+    <text x="960" y="538" fill="#f5f3f4">BAD GLITCH</text>
+  </g>
+  <!-- subtle glitch cut across the title -->
+  <rect x="430" y="470" width="1060" height="10" fill="#0b0d14" opacity="0.9"/>
+  <rect x="620" y="470" width="380" height="4" fill="#ff5c7a" opacity="0.85"/>
+  <rect x="1140" y="502" width="290" height="5" fill="#22d3ee" opacity="0.6"/>
+  <!-- accent rule + tagline -->
+  <rect x="660" y="596" width="600" height="3" fill="url(#accent)"/>
+  <text x="960" y="658" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" letter-spacing="12" fill="#c9c2c8" opacity="0.9">OFFENSIVE SECURITY  ·  RED TEAMING  ·  NOTES</text>
+</svg>
