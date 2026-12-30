@@ -1,15 +1,14 @@
 ---
 title: "eMAPT - Module 1: Introduction to Mobile Application Security"
 published: 2026-11-25
-description: "مقدمة في أمن تطبيقات الموبايل والـ Static Analysis"
+description: "An introduction to mobile application security and static analysis"
 tags: [eMAPT, Mobile Security, Android, iOS]
 category: "Courses Notes"
-lang: "ar"
 course: "eMAPT"
 module: 1
 draft: false
 ---
 
-هذا الملف مخصص لتسجيل بيانات الموديول داخل المدونة.
+This file registers the module entry on the blog.
 
-[افتح محتوى الموديول الكامل](/courses/emapt/module-01/)
+[Open the full module content](/courses/emapt/module-01/)
