@@ -173,47 +173,85 @@ async function loadExamInventory(){
  }catch(e){$('examInventory').textContent='Could not load voucher inventory: '+e.message;throw e}
 }
 
+function parseCsvRows(value){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<value.length;i++){
+  const ch=value[i];
+  if(quoted){
+   if(ch==='"'&&value[i+1]==='"'){field+='"';i++}
+   else if(ch==='"')quoted=false;
+   else field+=ch;
+  }else if(ch==='"'&&field==='')quoted=true;
+  else if(ch===','){row.push(field);field=''}
+  else if(ch==='\\n'){row.push(field);if(row.some(cell=>cell.trim()!==''))rows.push(row);row=[];field=''}
+  else if(ch!=='\\r')field+=ch;
+ }
+ if(quoted)throw Error('The CSV contains an unclosed quoted field.');
+ if(field!==''||row.length){row.push(field);if(row.some(cell=>cell.trim()!==''))rows.push(row)}
+ return rows;
+}
 $('examImport').onclick=async()=>{
+ let results=[];
+ let sourceCounts={used:0,unused:0,total:0};
  try{
   const file=$('examImportFile').files?.[0];
   if(!file)throw Error('Choose the existing voucher CSV file first.');
-   const raw=(await file.text()).replace(/^\uFEFF/,'');
-   const rows=raw.split(/\r?\n/).filter(line=>line.trim()).map(line=>line.split(','));
+  const raw=(await file.text()).replace(/^\\uFEFF/,'');
+  const rows=parseCsvRows(raw);
   if(rows.length<2)throw Error('The CSV does not contain voucher records.');
-  const headers=rows[0].map(x=>x.trim().toLowerCase());
+  const headers=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,''));
   const examIndex=headers.indexOf('exam'),idIndex=headers.indexOf('examid'),codeIndex=headers.indexOf('activationcode');
+  const statusIndex=headers.indexOf('status');
   if(examIndex<0||idIndex<0||codeIndex<0)throw Error('CSV headers must include Exam, ExamID, and ActivationCode.');
   const catalog=new Map(EXAM_CATALOG.map(x=>[x.id,x]));
   const grouped=new Map();
-  const seen=new Set();
-  let used=0,unused=0;
+  const seen=new Map();
   for(let i=1;i<rows.length;i++){
    const row=rows[i],examName=(row[examIndex]||'').trim(),examId=(row[idIndex]||'').trim();
    const code=(row[codeIndex]||'').trim().toUpperCase();
-   const status=row.some(cell=>String(cell).trim().toLowerCase()==='used')?'USED':'UNUSED';
+   const statusValue=statusIndex>=0?(row[statusIndex]||''):(row.some(cell=>String(cell).trim().toLowerCase()==='used')?'USED':'UNUSED');
+   const status=String(statusValue).trim().toUpperCase()||'UNUSED';
    if(!catalog.has(examId))throw Error('Unknown ExamID on CSV row '+(i+1)+'. No vouchers were imported.');
    if(!code||!(/^(?:[A-F0-9]{4}-){7}[A-F0-9]{4}$/.test(code)))throw Error('Invalid voucher code on CSV row '+(i+1)+'. No vouchers were imported.');
-   const key=examId+'|'+code;
-   if(seen.has(key))continue;
-   seen.add(key);
+   if(!['USED','UNUSED'].includes(status))throw Error('Invalid voucher status on CSV row '+(i+1)+'. Use USED or UNUSED.');
+   const previous=seen.get(code);
+   if(previous){
+    if(previous.examId!==examId)throw Error('The same voucher appears under more than one exam (CSV row '+(i+1)+'). No vouchers were imported.');
+    if(status==='USED')previous.record.status='USED';
+    continue;
+   }
    if(!grouped.has(examId))grouped.set(examId,[]);
-   grouped.get(examId).push({code,status});
-   if(status==='USED')used++;else unused++;
+   const record={code,status};
+   grouped.get(examId).push(record);
+   seen.set(code,{examId,record});
   }
-  const total=[...grouped.values()].reduce((n,a)=>n+a.length,0);
-  if(!total)throw Error('No valid voucher rows were found.');
-  if(!confirm('Import '+total+' vouchers? '+used+' will be marked USED and '+unused+' UNUSED. Existing database records will not be reset.'))return;
+  const allRecords=[...grouped.values()].flat();
+  sourceCounts.total=allRecords.length;
+  sourceCounts.used=allRecords.filter(x=>x.status==='USED').length;
+  sourceCounts.unused=sourceCounts.total-sourceCounts.used;
+  if(!sourceCounts.total)throw Error('No valid voucher rows were found.');
+  if(!confirm('Import '+sourceCounts.total+' vouchers? '+sourceCounts.used+' will be marked USED and '+sourceCounts.unused+' UNUSED. Existing USED or REVOKED database states will never be downgraded.'))return;
   $('examImport').disabled=true;
-  const results=[];
+  let failedExam='';
+  let importError=null;
   for(const [examId,codes] of grouped.entries()){
-   const result=await examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes/import',{method:'POST',body:JSON.stringify({codes})});
-   results.push({examId,...result});
+   try{
+    const result=await examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes/import',{method:'POST',body:JSON.stringify({codes})});
+    results.push({examId,...result});
+   }catch(error){failedExam=catalog.get(examId)?.title||examId;importError=error;break}
   }
   const imported=results.reduce((n,x)=>n+(Number(x.imported)||0),0);
   const upgraded=results.reduce((n,x)=>n+(Number(x.upgradedToUsed)||0),0);
   const skipped=results.reduce((n,x)=>n+(Number(x.skipped)||0),0);
-  $('examImportResult').textContent='Import complete: '+imported+' new vouchers, '+upgraded+' existing vouchers marked USED, '+skipped+' unchanged. Source file: '+used+' USED, '+unused+' UNUSED.';
-  note('Existing vouchers processed successfully.');await loadExamInventory();
+  const processed=results.reduce((n,x)=>n+(Number(x.received)||0),0);
+  if(importError){
+   $('examImportResult').textContent='Partial import: '+processed+' of '+sourceCounts.total+' vouchers were processed before '+failedExam+' failed. '+imported+' new, '+upgraded+' upgraded to USED, '+skipped+' unchanged. You can safely retry the same file; existing voucher states are preserved.';
+   note('Import stopped at '+failedExam+': '+importError.message+'. Earlier exam groups may already be committed; retrying the same file is safe.','err');
+  }else{
+   $('examImportResult').textContent='Import complete: '+imported+' new vouchers, '+upgraded+' existing vouchers marked USED, '+skipped+' unchanged. Source file: '+sourceCounts.used+' USED, '+sourceCounts.unused+' UNUSED.';
+   note('Existing vouchers processed successfully.');
+  }
+  if(EXAM_LIST.length)await loadExamInventory();
  }catch(e){note(e.message,'err')}
  finally{$('examImport').disabled=!EXAM_LIST.length}
 };
