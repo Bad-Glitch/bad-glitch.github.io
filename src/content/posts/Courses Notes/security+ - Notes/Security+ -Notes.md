@@ -1,7 +1,7 @@
 ---
 title: "Security+ Study Notes"
 published: 2026-09-13
-description: "نوتس شاملة تغطي كورس CompTIA Security+ بالعربي، من المفاهيم الأمنية الأساسية وحتى حماية البيانات والامتثال"
+description: "Comprehensive CompTIA Security+ notes spanning core security concepts through data protection and compliance"
 image: "SecurityPlus.png"
 tags:
   - "Security+"
