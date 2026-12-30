@@ -76,9 +76,8 @@ function home(){
   app.innerHTML=`<div class="hero"><div class="brand"><span class="logo">BG</span><span>BadGlitch × Netriders</span></div><h1>CySA+ CS0-003 Exam Simulator</h1><div class="sub">CompTIA CySA+</div><div class="chips"><span>${EXAM_N} questions</span><span>120 minutes</span><span>Pass ${PASS}%</span></div></div>
   ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${esc(old.name||'Student')} · ${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div><div id="resumeError" class="m" style="color:var(--bad);margin-top:8px"></div></div>`:''}
   <div class="card"><h2>Start your exam</h2>
-  <p class="m">Enter your full name and the access code you received from your instructor. ${EXAM_N} questions, 120 minutes, no feedback until the end. Copying is disabled, and leaving this window is recorded — after ${MAXSW} times the exam is submitted automatically.</p>
-  <input type="text" id="nm" placeholder="Your full name" maxlength="60" style="margin-bottom:8px">
-  <input type="text" id="cd" placeholder="Access code (8 groups of 4)" maxlength="100" autocapitalize="characters" autocomplete="off">
+  <p class="m">Enter the voucher code assigned to this exam. ${EXAM_N} questions, timed exam, no feedback until the end. Copying is disabled, and leaving this window is recorded — after ${MAXSW} times the exam is submitted automatically.</p>
+  <input type="text" id="cd" placeholder="Voucher code (8 groups of 4)" maxlength="100" autocapitalize="characters" autocomplete="off">
   <div id="er" class="m" style="color:var(--bad);margin-top:8px"></div>
   <button class="p" id="go" style="margin-top:8px;width:100%">Start exam</button></div><div class="foot">BADGLITCH × NETRIDERS ACADEMY</div>`;
   if(old&&!old.done)rs.onclick=async()=>{
@@ -99,8 +98,8 @@ function home(){
     }finally{rs.disabled=false}
   };
   go.onclick=async()=>{
-    const name=nm.value.trim(),c=cd.value.toUpperCase().replace(/\s+/g,'');
-    if(name.length<3){er.textContent='Please enter your full name.';return}
+    const c=cd.value.toUpperCase().replace(/\s+/g,'');
+    if(!c){er.textContent='Please enter your voucher code.';return}
 
     const m=0;
     const qs=shuf(MODELS[m]).map(k=>{const q=BANK.find(x=>x.n===k);const ord=shuf([0,1,2,3]);return{n:q.n,t:q.t,q:q.q,o:ord.map(i=>q.o[i]),a:ord.indexOf(q.a)}});
@@ -111,7 +110,7 @@ function home(){
       const response=await fetch(`${API_BASE}/api/activation/activate`,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({studentName:name,activationCode:c,serviceType:'EXAM',resourceId:RESOURCE_ID})
+        body:JSON.stringify({activationCode:c,serviceType:'EXAM',resourceId:RESOURCE_ID})
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.sessionToken||!data.session?.id){
@@ -125,7 +124,7 @@ function home(){
       return;
     }finally{go.disabled=false}
 
-    S={name,sessionId:activationSessionId,model:m+1,md:'exam',qs,ans:{},fl:{},i:0,end:Date.now()+EXAM_SEC*1000,done:false,t0:Date.now(),sw:0,al:[]};
+    S={name:'Candidate',sessionId:activationSessionId,model:m+1,md:'exam',qs,ans:{},fl:{},i:0,end:Date.now()+EXAM_SEC*1000,done:false,t0:Date.now(),sw:0,al:[]};
     sv();try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}run()}
 }
 function run(){
