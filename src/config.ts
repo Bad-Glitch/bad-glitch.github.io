@@ -11,12 +11,12 @@ export const siteConfig: SiteConfig = {
 	subtitle: "Bad Glitch",
 	lang: "en",
 	themeColor: {
-		hue: 250,
-		fixed: false,
+		hue: 345,
+		fixed: true,
 	},
 	banner: {
-		enable: false,
-		src: "/background.jpg",
+		enable: true,
+		src: "/bad-glitch-banner.svg",
 		position: "center",
 		credit: {
 			enable: false,
@@ -25,10 +25,15 @@ export const siteConfig: SiteConfig = {
 		},
 	},
 	toc: {
-		enable: false,
-		depth: 2,
+		enable: true,
+		depth: 3,
 	},
-	favicon: [],
+	favicon: [
+		{
+			src: "/bad-glitch-mark.svg",
+			sizes: "any",
+		},
+	],
 };
 
 export const navBarConfig: NavBarConfig = {
@@ -45,7 +50,7 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-avatar: "/background.jpg",
+	avatar: "/bad-glitch-avatar.svg",
 	name: "Amr Abdel Hamide",
 	bio: "Red Teamer | OSCP, CRTP, eWAPTXv3 | eCPPTv3 | breaking systems, simulating real threats.",
 	links: [
@@ -77,5 +82,3 @@ export const licenseConfig: LicenseConfig = {
 	name: "CC BY-NC-SA 4.0",
 	url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
 };
-
-
