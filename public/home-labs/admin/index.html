@@ -177,8 +177,8 @@ $('examImport').onclick=async()=>{
  try{
   const file=$('examImportFile').files?.[0];
   if(!file)throw Error('Choose the existing voucher CSV file first.');
-  const raw=(await file.text()).replace(/^\\uFEFF/,'');
-  const rows=raw.split(/\\r?\\n/).filter(line=>line.trim()).map(line=>line.split(','));
+   const raw=(await file.text()).replace(/^\uFEFF/,'');
+   const rows=raw.split(/\r?\n/).filter(line=>line.trim()).map(line=>line.split(','));
   if(rows.length<2)throw Error('The CSV does not contain voucher records.');
   const headers=rows[0].map(x=>x.trim().toLowerCase());
   const examIndex=headers.indexOf('exam'),idIndex=headers.indexOf('examid'),codeIndex=headers.indexOf('activationcode');
