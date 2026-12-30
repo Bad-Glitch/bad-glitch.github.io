@@ -1,7 +1,7 @@
 ---
 title: "eJPTv2 Study Notes"
 published: 2026-09-07
-description: "نوتس عملية وشاملة تغطي كل مراحل اختبار الاختراق وفق منهج eJPTv2"
+description: "Practical, comprehensive notes covering every phase of penetration testing aligned with the eJPTv2 curriculum"
 tags: ["eJPTv2", "Penetration Testing", "Network Security", "Web Security", "Enumeration"]
 category: "Courses Notes"
 draft: false
