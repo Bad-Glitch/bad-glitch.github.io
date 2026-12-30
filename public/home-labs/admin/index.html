@@ -109,9 +109,9 @@ function populateExamSelect(exams){
 }
 $('examConnect').onclick=async()=>{
  try{
-  EXAM_API=($('examApi').value.trim()||EXAM_API_DEFAULT).replace(/\\/+$/,'');
+  EXAM_API=($('examApi').value.trim()||EXAM_API_DEFAULT).replace(/\/+$/,'');
   EXAM_KEY=$('examKey').value.trim();
-  if(!/^https:\\/\\//i.test(EXAM_API))throw Error('Use an HTTPS Exam API URL.');
+  if(!/^https:\/\//i.test(EXAM_API))throw Error('Use an HTTPS Exam API URL.');
   if(!EXAM_KEY)throw Error('Enter the Exam API admin key.');
   $('examConnect').disabled=true;
   const d=await examRequest('/api/admin/exams');
@@ -165,12 +165,12 @@ $('examRefresh').onclick=()=>loadExamInventory().then(()=>note('Voucher status r
 function showGeneratedExamCodes(codes,examId){
  const wrap=document.createElement('div');wrap.style.marginTop='14px';
  const info=document.createElement('p');info.textContent='Save these codes now. The original codes are shown only once; the database stores their hashes.';wrap.appendChild(info);
- const pre=document.createElement('pre');pre.className='voucher';pre.textContent=codes.join('\\n');wrap.appendChild(pre);
+ const pre=document.createElement('pre');pre.className='voucher';pre.textContent=codes.join('\n');wrap.appendChild(pre);
  const actions=document.createElement('div');actions.className='actions';
- const copy=document.createElement('button');copy.textContent='Copy codes';copy.onclick=async()=>{try{await navigator.clipboard.writeText(codes.join('\\n'));note('Voucher codes copied.')}catch(e){note('Clipboard access was blocked. Select and copy the codes manually.','err')}};
+ const copy=document.createElement('button');copy.textContent='Copy codes';copy.onclick=async()=>{try{await navigator.clipboard.writeText(codes.join('\n'));note('Voucher codes copied.')}catch(e){note('Clipboard access was blocked. Select and copy the codes manually.','err')}};
  const csv=document.createElement('button');csv.textContent='Download CSV';csv.onclick=()=>{
   const rows=['activation_code,exam_id',...codes.map(code=>'"'+code+'","'+examId+'"')];
-  const blob=new Blob([rows.join('\\r\\n')],{type:'text/csv;charset=utf-8'});
+  const blob=new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='exam-vouchers-'+examId+'.csv';a.click();URL.revokeObjectURL(url);
  };
  actions.append(copy,csv);wrap.appendChild(actions);$('examGenerated').replaceChildren(wrap);
