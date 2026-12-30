@@ -14,11 +14,40 @@ small{color:var(--mut)}.hidden{display:none!important}.notice{padding:12px;borde
 code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{background:#080e1c;border:1px dashed #b54a67;border-radius:10px;padding:14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.row{align-items:flex-start;flex-direction:column}}
 </style></head><body><main>
-<header><div><h1>Bad Glitch · Home Labs Admin</h1><small>Manage course content, vouchers and student access</small></div><a href="/home-labs/" style="color:#eab2c0">Open Student Portal ↗</a></header>
+<header><div><h1>Bad Glitch · Admin Dashboard</h1><small>Manage Home Labs and Exam Simulation</small></div><a href="/home-labs/" style="color:#eab2c0">Open Student Portal ↗</a></header>
 <section class="panel" id="auth"><h2>Administrator authentication</h2><p>Enter the private API key. It stays in this page's memory and is not stored in the browser.</p>
 <label for="api">API Base URL</label><input id="api" type="url" placeholder="https://your-existing-back4app-container-url">
 <label for="key">Admin API Key</label><input id="key" type="password" autocomplete="off" placeholder="ADMIN_API_KEY">
 <div class="actions"><button class="primary" id="connect">Connect & Load</button></div></section>
+<section class="panel" id="examAuth">
+<h2>Exam Simulation Administration</h2>
+<p>Connect to the separate Exam Verification API. This uses its own admin key; it does not share the Home Labs credentials.</p>
+<label for="examApi">Exam API Base URL</label><input id="examApi" type="url" value="https://examverificationapi-bsvlszy0.back4.app" autocomplete="url">
+<label for="examKey">Exam Admin API Key</label><input id="examKey" type="password" autocomplete="off" placeholder="Exam API ADMIN_API_KEY">
+<div class="actions"><button class="primary" id="examConnect">Connect to Exam Simulation</button></div>
+</section>
+<section class="panel hidden" id="examWorkspace">
+<h2>Exam Voucher Generation</h2>
+<p class="muted">Generate one-time codes for a specific exam. Each code can activate only the exam it is assigned to.</p>
+<div class="grid">
+<div><label for="examId">Exam</label><select id="examId" disabled><option value="">Connect and load exams first</option></select></div>
+<div><label for="examCount">Number of codes (1–500)</label><input id="examCount" type="number" min="1" max="500" value="10"></div>
+<div><label for="examExpiry">Expiry (optional)</label><input id="examExpiry" type="datetime-local"></div>
+</div>
+<div class="actions"><button class="primary" id="examGenerate" disabled>Generate exam vouchers</button><button id="examRefresh" disabled>Refresh voucher status</button></div>
+<div id="examGenerated"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>Import existing vouchers</h3>
+<p class="muted">Import your current Exam-Activation-Codes.csv. Existing USED statuses are preserved. Voucher text is hashed before storage and is not retained.</p>
+<label for="examImportFile">Voucher CSV file</label>
+<input id="examImportFile" type="file" accept=".csv,text/csv">
+<div class="actions"><button id="examImport" disabled>Import existing CSV vouchers</button></div>
+<div id="examImportResult"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>Voucher inventory</h3>
+<p class="muted">Status and usage metadata only. Existing plaintext voucher codes are never displayed again.</p>
+<div id="examInventory"><p class="muted">Connect to the Exam API to load the voucher inventory.</p></div>
+</section>
 <div id="notice" class="notice hidden" role="status"></div>
 <div id="workspace" class="hidden">
 <section class="panel"><h2>Courses</h2><div id="courses"></div></section>
@@ -51,4 +80,171 @@ $('addResource').onclick=async()=>{try{const id=$('rcourse').value;if(!id)throw 
 $('generate').onclick=async()=>{try{const count=Number($('vcount').value);const expires=$('expiry').value?new Date($('expiry').value).toISOString():null;const d=await api('/api/home-labs/admin/courses/'+$('vcourse').value+'/vouchers',{method:'POST',body:JSON.stringify({count,expiresAt:expires})});$('vouchers').innerHTML='<p>Save these codes now. They will not be shown again.</p><div class="voucher">'+d.codes.join('\n')+'</div><button id="copyCodes">Copy codes</button>';$('copyCodes').onclick=()=>navigator.clipboard.writeText(d.codes.join('\n'));note('Generated '+d.count+' vouchers. Save them before leaving this page.')}catch(e){note(e.message,'err')}}
 $('loadVouchers').onclick=async()=>{try{const d=await api('/api/home-labs/admin/courses/'+$('vcourse').value+'/vouchers');$('vouchers').innerHTML=d.vouchers.map(v=>'<div class="row"><div><b>Voucher #'+v.id+'</b> <small>'+esc(v.status)+' · '+esc(v.student_email||'Unassigned')+'</small></div><div><small>'+esc(v.expires_at||'No expiry')+'</small> '+(v.status==='UNUSED'?'<button class="danger" data-revoke-voucher="'+v.id+'">Revoke</button>':'')+'</div></div>').join('')||'<p>No vouchers.</p>'; $('vouchers').querySelectorAll('[data-revoke-voucher]').forEach(b=>b.onclick=async()=>{if(!confirm('Revoke this unused voucher?'))return;await api('/api/home-labs/admin/vouchers/'+b.dataset.revokeVoucher,{method:'DELETE'});note('Voucher revoked.');$('loadVouchers').click()})}catch(e){note(e.message,'err')}}
 $('loadStudents').onclick=async()=>{try{const d=await api('/api/home-labs/admin/students');$('students').innerHTML=d.students.map(s=>'<div class="row"><div><b>'+esc(s.student_email)+'</b><br><small>'+esc(s.course_id)+' · Entitlement #'+s.id+' · '+(s.revoked_at?'Revoked':'Active')+'</small></div>'+(s.revoked_at?'':'<button class="danger" data-revoke="'+s.id+'">Revoke access</button>')+'</div>').join('')||'<p>No student access records.</p>';$('students').querySelectorAll('[data-revoke]').forEach(b=>b.onclick=async()=>{if(!confirm('Revoke this student course access and all active sessions?'))return;await api('/api/home-labs/admin/students/'+b.dataset.revoke+'/revoke',{method:'POST',body:'{}'});note('Student access revoked.');$('loadStudents').click()})}catch(e){note(e.message,'err')}}
+
+const EXAM_API_DEFAULT='https://examverificationapi-bsvlszy0.back4.app';
+const EXAM_CATALOG=[
+ {id:'exam_5f4fd92ed175f8d0',title:'CompTIA Linux+ (XK0-006)',path:'/exams/linux-plus/'},
+ {id:'exam_f6f724536bb0fe6e',title:'CompTIA Network+ (N10-009)',path:'/exams/network-plus/'},
+ {id:'exam_33e84ed22ee4b60e',title:'CompTIA Security+ (SY0-701)',path:'/exams/security-plus/'},
+ {id:'exam_4f312173eaf2c9f1',title:'CompTIA CySA+ (CS0-003)',path:'/exams/cysa-plus/'},
+ {id:'exam_300ed68edddcb14b',title:'CEH v13',path:'/exams/cehv13/'}
+];
+let EXAM_API='',EXAM_KEY='',EXAM_LIST=[];
+async function examRequest(path,options={}){
+ const res=await fetch(EXAM_API+path,{...options,headers:{'Content-Type':'application/json','x-admin-key':EXAM_KEY,...options.headers}});
+ let data={};try{data=await res.json()}catch{}
+ if(!res.ok)throw Error(data.message||data.error||('HTTP '+res.status));
+ return data;
+}
+function examSelected(){return $('examId').value}
+function populateExamSelect(exams){
+ const known=new Map(EXAM_CATALOG.map(x=>[x.id,x]));
+ const available=exams.filter(x=>known.has(x.id)).map(x=>({...known.get(x.id),title:x.title||known.get(x.id).title,counts:x}));
+ $('examId').innerHTML=available.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('');
+ $('examId').disabled=!available.length;
+ $('examGenerate').disabled=!available.length;
+ $('examRefresh').disabled=!available.length;
+ EXAM_LIST=available;
+ if(!available.length){
+   $('examInventory').textContent='No Exam Simulation records were found in this database. Import/register the five existing exam records before generating vouchers.';
+ }else{
+   const missing=EXAM_CATALOG.filter(x=>!available.some(a=>a.id===x.id));
+   $('examInventory').textContent=missing.length
+    ?'Loaded '+available.length+' exam(s). '+missing.length+' exam record(s) are not registered yet; they will become available after the exam catalog import.'
+    :'All five Exam Simulation exams are available.';
+ }
+}
+$('examConnect').onclick=async()=>{
+ try{
+  EXAM_API=($('examApi').value.trim()||EXAM_API_DEFAULT).replace(/\/+$/,'');
+  EXAM_KEY=$('examKey').value.trim();
+  if(!/^https:\/\//i.test(EXAM_API))throw Error('Use an HTTPS Exam API URL.');
+  if(!EXAM_KEY)throw Error('Enter the Exam API admin key.');
+  $('examConnect').disabled=true;
+  // Register the fixed IDs used by the five public exam pages. Existing records are never overwritten.
+  for(const exam of EXAM_CATALOG){
+   await examRequest('/api/admin/exams',{method:'POST',body:JSON.stringify({id:exam.id,title:exam.title})});
+  }
+  const d=await examRequest('/api/admin/exams');
+  if(!Array.isArray(d.exams))throw Error('The Exam API returned an unexpected exam list.');
+  populateExamSelect(d.exams);
+  $('examImport').disabled=!EXAM_LIST.length;
+  $('examWorkspace').classList.remove('hidden');
+  note('Connected to Exam Simulation administration. '+EXAM_LIST.length+' supported exam(s) loaded.');
+  if(EXAM_LIST.length)await loadExamInventory();
+ }catch(e){note(e.message,'err')}
+ finally{$('examConnect').disabled=false}
+};
+async function loadExamInventory(){
+ const examId=examSelected();
+ if(!examId)return;
+ try{
+  const [summary,detail]=await Promise.all([
+   examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes'),
+   examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes/list')
+  ]);
+  const counts=Object.fromEntries((summary.counts||[]).map(x=>[x.status,Number(x.count)||0]));
+  const total=(counts.UNUSED||0)+(counts.USED||0)+(counts.REVOKED||0);
+  const stats=document.createElement('div');stats.className='grid';
+  [['Unused',counts.UNUSED||0],['Used',counts.USED||0],['Revoked',counts.REVOKED||0],['Total',total]].forEach(([label,value])=>{
+   const box=document.createElement('div');box.className='panel';box.style.margin='0';box.innerHTML='<small>'+label+'</small><div style="font-size:1.55rem;font-weight:800">'+value+'</div>';stats.appendChild(box);
+  });
+  const list=document.createElement('div');
+  (detail.codes||[]).forEach(v=>{
+   const row=document.createElement('div');row.className='row';
+   const left=document.createElement('div');
+   const strong=document.createElement('b');strong.textContent='Voucher #'+v.id+' · '+v.status;left.appendChild(strong);
+   const meta=document.createElement('small');meta.textContent='Created: '+(v.created_at||'—')+' · Used: '+(v.used_at||'Not used')+' · Expires: '+(v.expires_at||'No expiry');left.appendChild(document.createElement('br'));left.appendChild(meta);
+   row.appendChild(left);
+   if(v.status==='UNUSED'){
+    const revoke=document.createElement('button');revoke.className='danger';revoke.textContent='Revoke';
+    revoke.onclick=async()=>{
+     if(!confirm('Revoke this unused voucher? It cannot be used afterward.'))return;
+     revoke.disabled=true;
+     try{await examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes/'+encodeURIComponent(v.id),{method:'DELETE',body:'{}'});note('Unused voucher revoked.');await loadExamInventory()}
+     catch(e){note(e.message,'err');revoke.disabled=false}
+    };
+    row.appendChild(revoke);
+   }
+   list.appendChild(row);
+  });
+  $('examInventory').replaceChildren(stats,list);
+  if(!detail.codes?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No vouchers have been generated for this exam yet.';$('examInventory').appendChild(empty)}
+ }catch(e){$('examInventory').textContent='Could not load voucher inventory: '+e.message;throw e}
+}
+
+$('examImport').onclick=async()=>{
+ try{
+  const file=$('examImportFile').files?.[0];
+  if(!file)throw Error('Choose the existing voucher CSV file first.');
+   const raw=(await file.text()).replace(/^\uFEFF/,'');
+   const rows=raw.split(/\r?\n/).filter(line=>line.trim()).map(line=>line.split(','));
+  if(rows.length<2)throw Error('The CSV does not contain voucher records.');
+  const headers=rows[0].map(x=>x.trim().toLowerCase());
+  const examIndex=headers.indexOf('exam'),idIndex=headers.indexOf('examid'),codeIndex=headers.indexOf('activationcode');
+  if(examIndex<0||idIndex<0||codeIndex<0)throw Error('CSV headers must include Exam, ExamID, and ActivationCode.');
+  const catalog=new Map(EXAM_CATALOG.map(x=>[x.id,x]));
+  const grouped=new Map();
+  const seen=new Set();
+  let used=0,unused=0;
+  for(let i=1;i<rows.length;i++){
+   const row=rows[i],examName=(row[examIndex]||'').trim(),examId=(row[idIndex]||'').trim();
+   const code=(row[codeIndex]||'').trim().toUpperCase();
+   const status=row.some(cell=>String(cell).trim().toLowerCase()==='used')?'USED':'UNUSED';
+   if(!catalog.has(examId))throw Error('Unknown ExamID on CSV row '+(i+1)+'. No vouchers were imported.');
+   if(!code||!(/^(?:[A-F0-9]{4}-){7}[A-F0-9]{4}$/.test(code)))throw Error('Invalid voucher code on CSV row '+(i+1)+'. No vouchers were imported.');
+   const key=examId+'|'+code;
+   if(seen.has(key))continue;
+   seen.add(key);
+   if(!grouped.has(examId))grouped.set(examId,[]);
+   grouped.get(examId).push({code,status});
+   if(status==='USED')used++;else unused++;
+  }
+  const total=[...grouped.values()].reduce((n,a)=>n+a.length,0);
+  if(!total)throw Error('No valid voucher rows were found.');
+  if(!confirm('Import '+total+' vouchers? '+used+' will be marked USED and '+unused+' UNUSED. Existing database records will not be reset.'))return;
+  $('examImport').disabled=true;
+  const results=[];
+  for(const [examId,codes] of grouped.entries()){
+   const result=await examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes/import',{method:'POST',body:JSON.stringify({codes})});
+   results.push({examId,...result});
+  }
+  const imported=results.reduce((n,x)=>n+(Number(x.imported)||0),0);
+  const upgraded=results.reduce((n,x)=>n+(Number(x.upgradedToUsed)||0),0);
+  const skipped=results.reduce((n,x)=>n+(Number(x.skipped)||0),0);
+  $('examImportResult').textContent='Import complete: '+imported+' new vouchers, '+upgraded+' existing vouchers marked USED, '+skipped+' unchanged. Source file: '+used+' USED, '+unused+' UNUSED.';
+  note('Existing vouchers processed successfully.');await loadExamInventory();
+ }catch(e){note(e.message,'err')}
+ finally{$('examImport').disabled=!EXAM_LIST.length}
+};
+$('examId').onchange=()=>loadExamInventory().catch(e=>note(e.message,'err'));
+$('examRefresh').onclick=()=>loadExamInventory().then(()=>note('Voucher status refreshed.')).catch(e=>note(e.message,'err'));
+function showGeneratedExamCodes(codes,examId){
+ const wrap=document.createElement('div');wrap.style.marginTop='14px';
+ const info=document.createElement('p');info.textContent='Save these codes now. The original codes are shown only once; the database stores their hashes.';wrap.appendChild(info);
+ const pre=document.createElement('pre');pre.className='voucher';pre.textContent=codes.join('\n');wrap.appendChild(pre);
+ const actions=document.createElement('div');actions.className='actions';
+ const copy=document.createElement('button');copy.textContent='Copy codes';copy.onclick=async()=>{try{await navigator.clipboard.writeText(codes.join('\n'));note('Voucher codes copied.')}catch(e){note('Clipboard access was blocked. Select and copy the codes manually.','err')}};
+ const csv=document.createElement('button');csv.textContent='Download CSV';csv.onclick=()=>{
+  const rows=['activation_code,exam_id',...codes.map(code=>'"'+code+'","'+examId+'"')];
+  const blob=new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='exam-vouchers-'+examId+'.csv';a.click();URL.revokeObjectURL(url);
+ };
+ actions.append(copy,csv);wrap.appendChild(actions);$('examGenerated').replaceChildren(wrap);
+}
+$('examGenerate').onclick=async()=>{
+ try{
+  const examId=examSelected(),count=Number($('examCount').value);
+  if(!examId)throw Error('Select an exam first.');
+  if(!Number.isInteger(count)||count<1||count>500)throw Error('Enter a whole number from 1 to 500.');
+  const expiresAt=$('examExpiry').value?new Date($('examExpiry').value).toISOString():null;
+  $('examGenerate').disabled=true;
+  const d=await examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes',{method:'POST',body:JSON.stringify({count,expiresAt})});
+  if(!Array.isArray(d.codes)||d.codes.length!==count)throw Error('The API did not return the expected number of voucher codes.');
+  showGeneratedExamCodes(d.codes,examId);
+  note('Generated '+d.codes.length+' voucher(s). Save or download them now; they will not be shown again.');
+  await loadExamInventory();
+ }catch(e){note(e.message,'err')}
+ finally{$('examGenerate').disabled=false}
+};
 </script></body></html>
