@@ -138,6 +138,7 @@ const bannerOffset =
 				BANNER_HEIGHT_EXTEND,
 				PAGE_WIDTH,
 				configHue,
+				fixedHue: siteConfig.themeColor.fixed,
 			}}
 		>
 			const theme = localStorage.getItem("theme") || DEFAULT_THEME;
@@ -163,7 +164,7 @@ const bannerOffset =
 					}
 			}
 
-			const hue = localStorage.getItem("hue") || configHue;
+			const hue = fixedHue ? configHue : localStorage.getItem("hue") || configHue;
 
 			document.documentElement.style.setProperty("--hue", hue);
 
@@ -366,7 +367,7 @@ const bannerOffset =
 	}
 
 	function loadHue() {
-		setHue(getHue());
+		setHue(siteConfig.themeColor.fixed ? siteConfig.themeColor.hue : getHue());
 	}
 
 	function initCustomScrollbar() {
