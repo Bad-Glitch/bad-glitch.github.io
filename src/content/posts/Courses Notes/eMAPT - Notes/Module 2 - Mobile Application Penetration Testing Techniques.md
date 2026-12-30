@@ -1,15 +1,14 @@
 ---
 title: "eMAPT - Module 2: Mobile Application Penetration Testing Techniques"
 published: 2026-11-25
-description: "تقنيات ومنهجية اختبار اختراق تطبيقات الموبايل"
+description: "Mobile application penetration testing techniques and methodology"
 tags: [eMAPT, Mobile Security, Android, iOS]
 category: "Courses Notes"
-lang: "ar"
 course: "eMAPT"
 module: 2
 draft: false
 ---
 
-هذا الملف مخصص لتسجيل بيانات الموديول داخل المدونة.
+This file registers the module entry on the blog.
 
-[افتح محتوى الموديول الكامل](/courses/emapt/module-02/)
+[Open the full module content](/courses/emapt/module-02/)
