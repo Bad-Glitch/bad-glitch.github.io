@@ -69,5 +69,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Run Admin CSV parser regression tests
+        run: node --test test/voucher-csv-parser.test.mjs
+
       - name: Run Astro Build
         run: pnpm astro build

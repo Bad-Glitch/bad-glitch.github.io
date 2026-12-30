@@ -11,7 +11,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "Bad Glitch",
 	lang: "en",
 	themeColor: {
-		hue: 250,
+		hue: 345,
 		fixed: false,
 	},
 	banner: {
