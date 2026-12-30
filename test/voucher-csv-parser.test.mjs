@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { parseCsvRows } from "../public/home-labs/admin/csv-parser.mjs";
 
 test("parses LF and CRLF records while preserving trailing empty columns", () => {
-  const header = "Exam,ExamID,ActivationCode,,,,";
-  const record = "CEH v13,exam_300ed68edddcb14b,ABCD-EF01-2345-6789-ABCD-EF01-2345-6789,,,,used";
+  const header = "Exam,ExamID,ActivationCode,,,,,";
+  const record = "CEH v13,exam_300ed68edddcb14b,ABCD-EF01-2345-6789-ABCD-EF01-2345-6789,,,,,used";
   const expected = [
-    ["Exam", "ExamID", "ActivationCode", "", "", "", ""],
-    ["CEH v13", "exam_300ed68edddcb14b", "ABCD-EF01-2345-6789-ABCD-EF01-2345-6789", "", "", "", "used"],
+    ["Exam", "ExamID", "ActivationCode", "", "", "", "", ""],
+    ["CEH v13", "exam_300ed68edddcb14b", "ABCD-EF01-2345-6789-ABCD-EF01-2345-6789", "", "", "", "", "used"],
   ];
 
   assert.deepEqual(parseCsvRows(header + "\n" + record + "\n"), expected);
