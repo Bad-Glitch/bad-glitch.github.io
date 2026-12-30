@@ -66,7 +66,7 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{backgrou
 <section class="panel"><h2>Student access</h2><div class="actions"><button id="loadStudents">Refresh students</button></div><div id="students"></div></section>
 </div></main>
 <script src="/home-labs/config.js"></script><script type="module">
-import { parseCsvRows } from "./csv-parser.mjs";
+import { parseCsvRows } from "/home-labs/admin/csv-parser.mjs";
 let API='',KEY='',COURSES=[];
 const $=id=>document.getElementById(id);
 function note(message,type='ok'){const n=$('notice');n.className='notice '+type;n.textContent=message;n.classList.remove('hidden')}
