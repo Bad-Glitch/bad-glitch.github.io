@@ -74,7 +74,7 @@ function fmt(s){s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/6
 function home(){
   clearInterval(tick);const old=ld();
   app.innerHTML=`<div class="hero"><div class="brand"><span class="logo">BG</span><span>BadGlitch × Netriders</span></div><h1>Security+ SY0-701 Exam Simulator</h1><div class="sub">CompTIA Security+</div><div class="chips"><span>${EXAM_N} questions</span><span>90 minutes</span><span>Pass ${PASS}%</span></div></div>
-  ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${esc(old.name||'Student')} · ${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div><div id="resumeError" class="m" style="color:var(--bad);margin-top:8px"></div></div>`:''}
+  ${old&&!old.done?`<div class="card"><h2>Unfinished attempt</h2><div class="m">${Object.keys(old.ans).length}/${old.qs.length} answered</div><div class="row" style="margin-top:12px"><button class="p" id="rs">Resume exam</button></div><div id="resumeError" class="m" style="color:var(--bad);margin-top:8px"></div></div>`:''}
   <div class="card"><h2>Start your exam</h2>
   <p class="m">Enter the voucher code assigned to this exam. ${EXAM_N} questions, timed exam, no feedback until the end. Copying is disabled, and leaving this window is recorded — after ${MAXSW} times the exam is submitted automatically.</p>
   <input type="text" id="cd" placeholder="Voucher code (8 groups of 4)" maxlength="100" autocapitalize="characters" autocomplete="off">
