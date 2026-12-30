@@ -210,8 +210,9 @@ $('examImport').onclick=async()=>{
    results.push({examId,...result});
   }
   const imported=results.reduce((n,x)=>n+(Number(x.imported)||0),0);
+  const upgraded=results.reduce((n,x)=>n+(Number(x.upgradedToUsed)||0),0);
   const skipped=results.reduce((n,x)=>n+(Number(x.skipped)||0),0);
-  $('examImportResult').textContent='Import complete: '+imported+' inserted, '+skipped+' skipped (already present). Source statuses: '+used+' USED, '+unused+' UNUSED.';
+  $('examImportResult').textContent='Import complete: '+imported+' new vouchers, '+upgraded+' existing vouchers marked USED, '+skipped+' unchanged. Source file: '+used+' USED, '+unused+' UNUSED.';
   note('Existing vouchers processed successfully.');await loadExamInventory();
  }catch(e){note(e.message,'err')}
  finally{$('examImport').disabled=!EXAM_LIST.length}
