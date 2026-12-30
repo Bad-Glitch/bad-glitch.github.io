@@ -65,7 +65,8 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{backgrou
 <section class="panel"><h2>Generate one-time vouchers</h2><div class="grid"><div><label>Course</label><select id="vcourse"></select></div><div><label>Number of codes (1–500)</label><input id="vcount" type="number" min="1" max="500" value="10"></div><div><label>Expiry (optional)</label><input id="expiry" type="datetime-local"></div></div><div class="actions"><button class="primary" id="generate">Generate vouchers</button><button id="loadVouchers">Show voucher status</button></div><div id="vouchers"></div></section>
 <section class="panel"><h2>Student access</h2><div class="actions"><button id="loadStudents">Refresh students</button></div><div id="students"></div></section>
 </div></main>
-<script src="/home-labs/config.js"></script><script>
+<script src="/home-labs/config.js"></script><script type="module">
+import { parseCsvRows } from "./csv-parser.mjs";
 let API='',KEY='',COURSES=[];
 const $=id=>document.getElementById(id);
 function note(message,type='ok'){const n=$('notice');n.className='notice '+type;n.textContent=message;n.classList.remove('hidden')}
@@ -173,30 +174,13 @@ async function loadExamInventory(){
  }catch(e){$('examInventory').textContent='Could not load voucher inventory: '+e.message;throw e}
 }
 
-function parseCsvRows(value){
- const rows=[];let row=[],field='',quoted=false;
- for(let i=0;i<value.length;i++){
-  const ch=value[i];
-  if(quoted){
-   if(ch==='"'&&value[i+1]==='"'){field+='"';i++}
-   else if(ch==='"')quoted=false;
-   else field+=ch;
-  }else if(ch==='"'&&field==='')quoted=true;
-  else if(ch===','){row.push(field);field=''}
-  else if(ch==='\\n'){row.push(field);if(row.some(cell=>cell.trim()!==''))rows.push(row);row=[];field=''}
-  else if(ch!=='\\r')field+=ch;
- }
- if(quoted)throw Error('The CSV contains an unclosed quoted field.');
- if(field!==''||row.length){row.push(field);if(row.some(cell=>cell.trim()!==''))rows.push(row)}
- return rows;
-}
 $('examImport').onclick=async()=>{
  let results=[];
  let sourceCounts={used:0,unused:0,total:0};
  try{
   const file=$('examImportFile').files?.[0];
   if(!file)throw Error('Choose the existing voucher CSV file first.');
-  const raw=(await file.text()).replace(/^\\uFEFF/,'');
+  const raw=await file.text();
   const rows=parseCsvRows(raw);
   if(rows.length<2)throw Error('The CSV does not contain voucher records.');
   const headers=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,''));
