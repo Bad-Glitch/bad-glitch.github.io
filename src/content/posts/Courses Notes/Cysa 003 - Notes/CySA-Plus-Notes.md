@@ -1,7 +1,7 @@
 ---
 title: "CySA+ Study Notes"
 published: 2026-09-14
-description: "نوتس شاملة لكورس CompTIA CySA+ بالعربي: عمليات الأمن والحوكمة، إدارة الثغرات، الاستجابة للحوادث، واكتشاف التهديدات وتحليل الثغرات"
+description: "Comprehensive CompTIA CySA+ notes covering security operations and governance, vulnerability management, incident response, threat detection, and vulnerability analysis"
 image: "CySA+ V3.jpg"
 tags:
   - "CySA+"
