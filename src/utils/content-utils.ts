@@ -110,9 +110,11 @@ for (const post of allBlogPosts) {
 	}
 }
 
-return rootCategories.map((category) => ({
-	name: category,
-	count: countMap[category],
-}));
+return rootCategories
+	.map((category) => ({
+		name: category,
+		count: countMap[category],
+	}))
+	.filter((category) => category.count > 0);
 
 }
