@@ -37,6 +37,13 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{backgrou
 <div class="actions"><button class="primary" id="examGenerate" disabled>Generate exam vouchers</button><button id="examRefresh" disabled>Refresh voucher status</button></div>
 <div id="examGenerated"></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>Import existing vouchers</h3>
+<p class="muted">Import your current Exam-Activation-Codes.csv. Existing USED statuses are preserved. Voucher text is hashed before storage and is not retained.</p>
+<label for="examImportFile">Voucher CSV file</label>
+<input id="examImportFile" type="file" accept=".csv,text/csv">
+<div class="actions"><button id="examImport" disabled>Import existing CSV vouchers</button></div>
+<div id="examImportResult"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>Voucher inventory</h3>
 <p class="muted">Status and usage metadata only. Existing plaintext voucher codes are never displayed again.</p>
 <div id="examInventory"><p class="muted">Connect to the Exam API to load the voucher inventory.</p></div>
@@ -114,9 +121,14 @@ $('examConnect').onclick=async()=>{
   if(!/^https:\/\//i.test(EXAM_API))throw Error('Use an HTTPS Exam API URL.');
   if(!EXAM_KEY)throw Error('Enter the Exam API admin key.');
   $('examConnect').disabled=true;
+  // Register the fixed IDs used by the five public exam pages. Existing records are never overwritten.
+  for(const exam of EXAM_CATALOG){
+   await examRequest('/api/admin/exams',{method:'POST',body:JSON.stringify({id:exam.id,title:exam.title})});
+  }
   const d=await examRequest('/api/admin/exams');
   if(!Array.isArray(d.exams))throw Error('The Exam API returned an unexpected exam list.');
   populateExamSelect(d.exams);
+  $('examImport').disabled=!EXAM_LIST.length;
   $('examWorkspace').classList.remove('hidden');
   note('Connected to Exam Simulation administration. '+EXAM_LIST.length+' supported exam(s) loaded.');
   if(EXAM_LIST.length)await loadExamInventory();
@@ -160,6 +172,50 @@ async function loadExamInventory(){
   if(!detail.codes?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No vouchers have been generated for this exam yet.';$('examInventory').appendChild(empty)}
  }catch(e){$('examInventory').textContent='Could not load voucher inventory: '+e.message;throw e}
 }
+
+$('examImport').onclick=async()=>{
+ try{
+  const file=$('examImportFile').files?.[0];
+  if(!file)throw Error('Choose the existing voucher CSV file first.');
+  const raw=(await file.text()).replace(/^\\uFEFF/,'');
+  const rows=raw.split(/\\r?\\n/).filter(line=>line.trim()).map(line=>line.split(','));
+  if(rows.length<2)throw Error('The CSV does not contain voucher records.');
+  const headers=rows[0].map(x=>x.trim().toLowerCase());
+  const examIndex=headers.indexOf('exam'),idIndex=headers.indexOf('examid'),codeIndex=headers.indexOf('activationcode');
+  if(examIndex<0||idIndex<0||codeIndex<0)throw Error('CSV headers must include Exam, ExamID, and ActivationCode.');
+  const catalog=new Map(EXAM_CATALOG.map(x=>[x.id,x]));
+  const grouped=new Map();
+  const seen=new Set();
+  let used=0,unused=0;
+  for(let i=1;i<rows.length;i++){
+   const row=rows[i],examName=(row[examIndex]||'').trim(),examId=(row[idIndex]||'').trim();
+   const code=(row[codeIndex]||'').trim().toUpperCase();
+   const status=row.some(cell=>String(cell).trim().toLowerCase()==='used')?'USED':'UNUSED';
+   if(!catalog.has(examId))throw Error('Unknown ExamID on CSV row '+(i+1)+'. No vouchers were imported.');
+   if(!code||!(/^(?:[A-F0-9]{4}-){7}[A-F0-9]{4}$/.test(code)))throw Error('Invalid voucher code on CSV row '+(i+1)+'. No vouchers were imported.');
+   const key=examId+'|'+code;
+   if(seen.has(key))continue;
+   seen.add(key);
+   if(!grouped.has(examId))grouped.set(examId,[]);
+   grouped.get(examId).push({code,status});
+   if(status==='USED')used++;else unused++;
+  }
+  const total=[...grouped.values()].reduce((n,a)=>n+a.length,0);
+  if(!total)throw Error('No valid voucher rows were found.');
+  if(!confirm('Import '+total+' vouchers? '+used+' will be marked USED and '+unused+' UNUSED. Existing database records will not be reset.'))return;
+  $('examImport').disabled=true;
+  const results=[];
+  for(const [examId,codes] of grouped.entries()){
+   const result=await examRequest('/api/admin/exams/'+encodeURIComponent(examId)+'/codes/import',{method:'POST',body:JSON.stringify({codes})});
+   results.push({examId,...result});
+  }
+  const imported=results.reduce((n,x)=>n+(Number(x.imported)||0),0);
+  const skipped=results.reduce((n,x)=>n+(Number(x.skipped)||0),0);
+  $('examImportResult').textContent='Import complete: '+imported+' inserted, '+skipped+' skipped (already present). Source statuses: '+used+' USED, '+unused+' UNUSED.';
+  note('Existing vouchers processed successfully.');await loadExamInventory();
+ }catch(e){note(e.message,'err')}
+ finally{$('examImport').disabled=!EXAM_LIST.length}
+};
 $('examId').onchange=()=>loadExamInventory().catch(e=>note(e.message,'err'));
 $('examRefresh').onclick=()=>loadExamInventory().then(()=>note('Voucher status refreshed.')).catch(e=>note(e.message,'err'));
 function showGeneratedExamCodes(codes,examId){
