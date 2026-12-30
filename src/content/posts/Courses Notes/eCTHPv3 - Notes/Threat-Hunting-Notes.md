@@ -1,7 +1,7 @@
 ---
 title: "eCTHPv3 Threat Hunting Notes"
 published: 2026-09-14
-description: "نوتس شاملة لكورس صيد التهديدات (eCTHB v3) بالعربي: أساسيات صيد التهديدات، الصيد في الشبكة، صيد النقاط النهائية والبرمجيات الخبيثة، والصيد باستخدام Sysmon"
+description: "Comprehensive eCTHPv3 threat hunting notes covering fundamentals, network hunting, endpoint and malware hunting, and hunting with Sysmon"
 image: "eCTHPv3.jpg"
 
 tags:
