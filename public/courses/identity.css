@@ -219,7 +219,7 @@ h2[id], h3[id], h4[id], section[id], .subtopic, [id] { scroll-margin-top: 76px !
 body.bg-toc-open .bg-toc-backdrop { display: block; }
 
 @media (min-width: 1180px) {
-  .wrap, .page {
+  .cysa-rtl-notes .wrap, .page {
     max-width: 820px !important;
     margin-inline-start: 290px !important;
     margin-inline-end: auto !important;
