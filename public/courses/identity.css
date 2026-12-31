@@ -207,3 +207,8 @@ h2[id], h3[id], h4[id], section[id], .subtopic, [id] { scroll-margin-top: 76px !
   .bg-top a.bg-btn { font-size: 11.5px; padding: 4px 8px; }
   .cysa-rtl-notes .wrap, .page { padding-top: 74px !important; }
 }
+
+/* Selection and scrollbar polish */
+::selection { background: rgba(225, 29, 72, 0.42); color: #fff; }
+.table-wrap::-webkit-scrollbar, pre::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb { background: rgba(225, 29, 72, 0.45); border-radius: 99px; }
