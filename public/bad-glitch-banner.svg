@@ -31,5 +31,12 @@
     <rect x="0" y="150" width="360" height="2" fill="#22d3ee" opacity="0.18"/>
     <rect x="1560" y="390" width="360" height="2" fill="#e11d48" opacity="0.22"/>
   </g>
+  <!-- compact centered wordmark: fits inside the ~340px-wide safe zone on mobile -->
+  <g font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="34" letter-spacing="5" text-anchor="middle" opacity="0.72">
+    <text x="962" y="276" fill="#e11d48" opacity="0.75">BAD GLITCH</text>
+    <text x="958" y="274" fill="#22d3ee" opacity="0.45">BAD GLITCH</text>
+    <text x="960" y="275" fill="#f5f3f4">BAD GLITCH</text>
+  </g>
+  <rect x="820" y="300" width="280" height="2" fill="url(#accent)" opacity="0.8"/>
   <rect x="660" y="498" width="600" height="3" fill="url(#accent)" opacity="0.65"/>
 </svg>
