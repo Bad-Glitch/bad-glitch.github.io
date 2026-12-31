@@ -105,8 +105,90 @@
     progress.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + "%";
     ticking = false;
   }
+
+  // Mobile TOC drawer toggle + backdrop
+  var tocBtn = el("a", "bg-btn bg-toc-btn", "☰ الفهرس");
+  tocBtn.href = "#toc";
+  tocBtn.onclick = function (e) {
+    e.preventDefault();
+    var open = document.body.classList.toggle("bg-toc-open");
+    tocBtn.textContent = open ? "✕ إغلاق" : "☰ الفهرس";
+  };
+  links.insertBefore(tocBtn, up);
+  var backdrop = el("div", "bg-toc-backdrop");
+  backdrop.onclick = function () {
+    document.body.classList.remove("bg-toc-open");
+    tocBtn.textContent = "☰ الفهرس";
+  };
+  document.body.appendChild(backdrop);
+
+  // Active section highlighting in TOC
+  var toc = document.querySelector("nav.toc");
+  var tocLinks = toc ? [].slice.call(toc.querySelectorAll('a[href^="#"]')) : [];
+  var entries = [];
+  tocLinks.forEach(function (a) {
+    var id = a.getAttribute("href").slice(1);
+    var target = document.getElementById(id);
+    if (target) {
+      a.classList.remove("bg-toc-active");
+      entries.push({ a: a, target: target });
+    }
+  });
+  var lastActive = null;
+  function highlight() {
+    var active = entries[0] || null;
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].target.getBoundingClientRect().top <= 140) active = entries[i];
+    }
+    if (active && active !== lastActive) {
+      if (lastActive) lastActive.a.classList.remove("bg-toc-active");
+      active.a.classList.add("bg-toc-active");
+      if (window.innerWidth >= 1180 && toc) {
+        var r = active.a.getBoundingClientRect(), tr = toc.getBoundingClientRect();
+        if (r.top < tr.top + 12 || r.bottom > tr.bottom - 12) {
+          toc.scrollTop += r.top - tr.top - tr.height / 2;
+        }
+      }
+      lastActive = active;
+    }
+  }
+
+  // Copy buttons on code blocks
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "تم النسخ ✓";
+      btn.classList.add("bg-copied");
+      setTimeout(function () { btn.textContent = old; btn.classList.remove("bg-copied"); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+  [].slice.call(document.querySelectorAll("pre")).forEach(function (pre) {
+    var btn = el("button", "bg-copy-btn", "نسخ");
+    btn.type = "button";
+    btn.title = "نسخ الكود";
+    btn.onclick = function () { copyText(pre.innerText.replace(/\s+$/, ""), btn); };
+    pre.insertBefore(btn, pre.firstChild);
+  });
+
+  var raf = false;
   window.addEventListener("scroll", function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    if (!raf) { raf = true; requestAnimationFrame(function () { update(); highlight(); raf = false; }); }
   }, { passive: true });
+  highlight();
+
   update();
 })();
+
+
