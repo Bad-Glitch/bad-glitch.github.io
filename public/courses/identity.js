@@ -31,6 +31,13 @@
     return n;
   }
 
+  // Brand favicon for standalone notes
+  if (!document.querySelector('link[rel~="icon"]')) {
+    var ico = document.createElement('link');
+    ico.rel = 'icon'; ico.type = 'image/svg+xml'; ico.href = '/bad-glitch-avatar.svg';
+    document.head.appendChild(ico);
+  }
+
   // Title branding
   if (document.title.indexOf("Bad Glitch") === -1) document.title += " | Bad Glitch";
 
