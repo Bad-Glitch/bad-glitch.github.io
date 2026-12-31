@@ -5,47 +5,31 @@
       <stop offset="0.5" stop-color="#190e17"/>
       <stop offset="1" stop-color="#0a0c12"/>
     </linearGradient>
-    <linearGradient id="topScrim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#07090f" stop-opacity="0.92"/>
-      <stop offset="0.45" stop-color="#07090f" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#07090f" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="78%" cy="62%" r="48%">
-      <stop offset="0" stop-color="#a3243f" stop-opacity="0.30"/>
-      <stop offset="0.65" stop-color="#a3243f" stop-opacity="0.07"/>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#a3243f" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#a3243f" stop-opacity="0.10"/>
       <stop offset="1" stop-color="#a3243f" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#a3243f" stop-opacity="0"/>
-      <stop offset="0.3" stop-color="#e11d48"/>
-      <stop offset="0.7" stop-color="#ff5c7a"/>
+      <stop offset="0.5" stop-color="#e11d48"/>
       <stop offset="1" stop-color="#a3243f" stop-opacity="0"/>
     </linearGradient>
     <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
     </pattern>
   </defs>
   <rect width="1920" height="540" fill="url(#base)"/>
   <rect width="1920" height="540" fill="url(#grid)"/>
   <rect width="1920" height="540" fill="url(#glow)"/>
-  <!-- subtle glitch scanlines -->
-  <g opacity="0.45">
-    <rect x="0" y="150" width="360" height="2" fill="#22d3ee" opacity="0.25"/>
-    <rect x="1480" y="196" width="440" height="3" fill="#e11d48" opacity="0.45"/>
-    <rect x="180" y="420" width="300" height="2" fill="#e11d48" opacity="0.35"/>
-    <rect x="1320" y="452" width="600" height="2" fill="#22d3ee" opacity="0.25"/>
+  <!-- centered glitch bars: visible on both wide desktop and narrow mobile crops -->
+  <g opacity="0.55">
+    <rect x="760" y="176" width="400" height="2" fill="#22d3ee" opacity="0.35"/>
+    <rect x="830" y="248" width="260" height="3" fill="#e11d48" opacity="0.6"/>
+    <rect x="880" y="292" width="160" height="2" fill="#ff5c7a" opacity="0.7"/>
+    <rect x="800" y="352" width="320" height="2" fill="#22d3ee" opacity="0.3"/>
+    <rect x="0" y="150" width="360" height="2" fill="#22d3ee" opacity="0.18"/>
+    <rect x="1560" y="390" width="360" height="2" fill="#e11d48" opacity="0.22"/>
   </g>
-  <!-- tagline on the left, kept clear of the site name -->
-  <rect x="96" y="384" width="96" height="3" fill="url(#accent)"/>
-  <text x="96" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="22" letter-spacing="6" fill="#c9c2c8" opacity="0.8">OFFENSIVE SECURITY · RED TEAMING · NOTES</text>
-  <!-- subtle wordmark on the right so it never competes with the profile name -->
-  <g font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="112" letter-spacing="10" text-anchor="end" opacity="0.5">
-    <text x="1822" y="342" fill="#e11d48" opacity="0.6">BAD GLITCH</text>
-    <text x="1828" y="338" fill="#22d3ee" opacity="0.35">BAD GLITCH</text>
-    <text x="1824" y="340" fill="#f5f3f4">BAD GLITCH</text>
-  </g>
-  <rect x="1290" y="300" width="540" height="6" fill="#0b0d14" opacity="0.85"/>
-  <rect x="1400" y="300" width="220" height="3" fill="#ff5c7a" opacity="0.7"/>
-  <!-- dark scrim on top for legible navigation and author name -->
-  <rect width="1920" height="540" fill="url(#topScrim)"/>
+  <rect x="660" y="498" width="600" height="3" fill="url(#accent)" opacity="0.65"/>
 </svg>
