@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Bad Glitch">
-  <rect width="64" height="64" rx="12" fill="#14121c"/>
-  <rect x="0" y="52" width="64" height="12" rx="0" fill="#a3243f"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" letter-spacing="-2" fill="#e11d48" transform="translate(-1.5,0.5)">BG</text>
-  <text x="32" y="43" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" letter-spacing="-2" fill="#22d3ee" opacity="0.6" transform="translate(1.5,-0.5)">BG</text>
-  <text x="32" y="43" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" letter-spacing="-2" fill="#f5f3f4">BG</text>
-  <rect x="9" y="28" width="46" height="2" fill="#14121c"/>
-</svg>
