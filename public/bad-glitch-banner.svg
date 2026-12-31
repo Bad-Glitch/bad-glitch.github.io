@@ -1,13 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bad Glitch banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 540" width="1920" height="540" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bad Glitch banner">
   <defs>
     <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0d14"/>
-      <stop offset="0.45" stop-color="#1a0f18"/>
+      <stop offset="0.5" stop-color="#190e17"/>
       <stop offset="1" stop-color="#0a0c12"/>
     </linearGradient>
-    <radialGradient id="glow" cx="52%" cy="45%" r="55%">
-      <stop offset="0" stop-color="#a3243f" stop-opacity="0.34"/>
-      <stop offset="0.6" stop-color="#a3243f" stop-opacity="0.08"/>
+    <linearGradient id="topScrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07090f" stop-opacity="0.92"/>
+      <stop offset="0.45" stop-color="#07090f" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#07090f" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="62%" r="48%">
+      <stop offset="0" stop-color="#a3243f" stop-opacity="0.30"/>
+      <stop offset="0.65" stop-color="#a3243f" stop-opacity="0.07"/>
       <stop offset="1" stop-color="#a3243f" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
@@ -20,27 +25,27 @@
       <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect width="1920" height="1080" fill="url(#base)"/>
-  <rect width="1920" height="1080" fill="url(#grid)"/>
-  <rect width="1920" height="1080" fill="url(#glow)"/>
-  <!-- horizontal glitch scanlines -->
-  <g opacity="0.5">
-    <rect x="0" y="212" width="420" height="2" fill="#22d3ee" opacity="0.35"/>
-    <rect x="1400" y="260" width="520" height="3" fill="#e11d48" opacity="0.55"/>
-    <rect x="180" y="790" width="360" height="2" fill="#e11d48" opacity="0.5"/>
-    <rect x="1260" y="830" width="660" height="2" fill="#22d3ee" opacity="0.3"/>
+  <rect width="1920" height="540" fill="url(#base)"/>
+  <rect width="1920" height="540" fill="url(#grid)"/>
+  <rect width="1920" height="540" fill="url(#glow)"/>
+  <!-- subtle glitch scanlines -->
+  <g opacity="0.45">
+    <rect x="0" y="150" width="360" height="2" fill="#22d3ee" opacity="0.25"/>
+    <rect x="1480" y="196" width="440" height="3" fill="#e11d48" opacity="0.45"/>
+    <rect x="180" y="420" width="300" height="2" fill="#e11d48" opacity="0.35"/>
+    <rect x="1320" y="452" width="600" height="2" fill="#22d3ee" opacity="0.25"/>
   </g>
-  <!-- wordmark with chromatic split -->
-  <g font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="190" letter-spacing="18" text-anchor="middle">
-    <text x="952" y="542" fill="#e11d48" opacity="0.8">BAD GLITCH</text>
-    <text x="968" y="534" fill="#22d3ee" opacity="0.45">BAD GLITCH</text>
-    <text x="960" y="538" fill="#f5f3f4">BAD GLITCH</text>
+  <!-- tagline on the left, kept clear of the site name -->
+  <rect x="96" y="384" width="96" height="3" fill="url(#accent)"/>
+  <text x="96" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="22" letter-spacing="6" fill="#c9c2c8" opacity="0.8">OFFENSIVE SECURITY · RED TEAMING · NOTES</text>
+  <!-- subtle wordmark on the right so it never competes with the profile name -->
+  <g font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="112" letter-spacing="10" text-anchor="end" opacity="0.5">
+    <text x="1822" y="342" fill="#e11d48" opacity="0.6">BAD GLITCH</text>
+    <text x="1828" y="338" fill="#22d3ee" opacity="0.35">BAD GLITCH</text>
+    <text x="1824" y="340" fill="#f5f3f4">BAD GLITCH</text>
   </g>
-  <!-- subtle glitch cut across the title -->
-  <rect x="430" y="470" width="1060" height="10" fill="#0b0d14" opacity="0.9"/>
-  <rect x="620" y="470" width="380" height="4" fill="#ff5c7a" opacity="0.85"/>
-  <rect x="1140" y="502" width="290" height="5" fill="#22d3ee" opacity="0.6"/>
-  <!-- accent rule + tagline -->
-  <rect x="660" y="596" width="600" height="3" fill="url(#accent)"/>
-  <text x="960" y="658" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" letter-spacing="12" fill="#c9c2c8" opacity="0.9">OFFENSIVE SECURITY  ·  RED TEAMING  ·  NOTES</text>
+  <rect x="1290" y="300" width="540" height="6" fill="#0b0d14" opacity="0.85"/>
+  <rect x="1400" y="300" width="220" height="3" fill="#ff5c7a" opacity="0.7"/>
+  <!-- dark scrim on top for legible navigation and author name -->
+  <rect width="1920" height="540" fill="url(#topScrim)"/>
 </svg>
