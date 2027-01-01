@@ -93,7 +93,7 @@ const GATE_TRIES_KEY='bg_hl_gate_v2';
 function gateState(){try{return JSON.parse(sessionStorage.getItem(GATE_TRIES_KEY)||'{"n":0,"until":0}')}catch{return {n:0,until:0}}}
 function setGateState(v){try{sessionStorage.setItem(GATE_TRIES_KEY,JSON.stringify(v))}catch{}}
 function gateWaitMs(){const s=gateState(); const now=Date.now(); if(s.until&&now<s.until) return s.until-now; return 0;}
-function gateFail(){const s=gateState(); s.n=(s.n||0)+1; const delays=[0,0,2000,5000,15000,30000,60000,120000]; const d=delays[Math.min(s.n,delays.length-1)]||120000; s.until=Date.now()+d; setGateState(s); return d;}
+function gateFail(){const s=gateState(); s.n=(s.n||0)+1; const delays=[0,0,2000,5000,15000,30000,60000,120000]; const d=delays[Math.min(s.n,delays.length-1)]; s.until=Date.now()+d; setGateState(s); return d;}
 function gateReset(){setGateState({n:0,until:0});}
 async function unlockWith(key){
  const base=(($('api').value.trim()||((window.BAD_GLITCH_CONFIG||{}).API_BASE)||'')).replace(/\/+$/,'');
