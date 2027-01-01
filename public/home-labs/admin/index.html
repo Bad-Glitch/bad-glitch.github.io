@@ -13,7 +13,19 @@ textarea{min-height:75px;resize:vertical}button{border:1px solid var(--line);bor
 small{color:var(--mut)}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;margin:12px 0;background:#202b40;color:#dce5fa;white-space:pre-wrap;overflow-wrap:anywhere}.notice.err{background:#421f2b;color:#ffb8c4}.notice.ok{background:#15372f;color:#a9f0d8}
 code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{background:#080e1c;border:1px dashed #b54a67;border-radius:10px;padding:14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.row{align-items:flex-start;flex-direction:column}}
-</style></head><body><main>
+</style></head><body>
+<div id="gate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(800px 500px at 80% 0,rgba(143,30,58,.2),transparent 60%),#080c17">
+  <div class="panel" style="max-width:520px;width:100%;margin:0">
+    <h1 style="font-size:1.5rem;margin:0 0 8px">Bad Glitch · Admin</h1>
+    <p class="muted" style="margin:0 0 14px">Restricted area. Enter the admin access key to continue.</p>
+    <label>Admin Access Key</label>
+    <input id="gateKey" type="password" placeholder="Private admin key" autocomplete="off">
+    <div class="actions"><button class="primary" id="gateBtn" type="button">Unlock</button><a href="/home-labs/" style="align-self:center">Back to Home Labs</a></div>
+    <div id="gateMsg" class="notice err hidden" style="margin-top:12px"></div>
+    <p class="muted" style="margin-top:14px;font-size:.82rem">Static-host gate. Real enforcement is server-side <code>x-admin-key</code> + CORS. Rotate the key if exposed.</p>
+  </div>
+</div>
+<main id="adminMain" class="hidden">
 <header><div><h1>Bad Glitch · Home Labs Admin</h1><small>Manage course content, vouchers and student access</small></div><a href="/home-labs/" style="color:#eab2c0">Open Student Portal ↗</a></header>
 <section class="panel" id="auth"><h2>Administrator authentication</h2><p>Enter the private API key. It stays in this page's memory and is not stored in the browser.</p>
 <label for="api">API Base URL</label><input id="api" type="url" placeholder="https://your-existing-back4app-container-url">
@@ -76,6 +88,13 @@ $('loadVouchers').onclick=async()=>{try{const target=targetInfo(); if(!target.id
 
 $('loadStudents').onclick=async()=>{try{const d=await api('/api/home-labs/admin/students');const list=d.students||[];$('students').innerHTML=list.map(s=>'<div class="row"><div><b>'+esc(s.student_email)+'</b><br><small>'+(s.target_type==='exam_sim'?'Exam sim':'Course')+': '+esc(s.exam_sim_name||s.exam_sim_id||s.course_id||'')+' · Entitlement #'+esc(s.id)+' · '+(s.revoked_at?'Revoked':'Active')+(s.target_type==='exam_sim'&&s.course_id?' · course: '+esc(s.course_id):'')+'</small></div>'+(s.revoked_at?'':'<button class="danger" data-revoke="'+esc(s.id)+'">Revoke access</button>')+'</div>').join('')||'<p>No student access records.</p>';$('students').querySelectorAll('[data-revoke]').forEach(b=>b.onclick=async()=>{if(!confirm('Revoke this student access and active sessions?'))return;await api('/api/home-labs/admin/students/'+b.dataset.revoke+'/revoke',{method:'POST',body:'{}'});note('Student access revoked.');$('loadStudents').click()})}catch(e){note(e.message,'err')}}
 
+
+async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const GATE_KEY_HASH='771e57472e9722365aedce524c45d2bf119566a66a928cc67db2340c6ec95ffa';
+async function unlockWith(key){const h=await sha256Hex(key); if(h!==GATE_KEY_HASH) throw Error('Invalid admin key.'); $('gate').style.display='none'; $('adminMain').classList.remove('hidden'); $('api').value=((window.BAD_GLITCH_CONFIG||{}).API_BASE)||''; $('key').value=key; return true;}
+$('gateBtn').onclick=async()=>{const k=$('gateKey').value.trim(); const m=$('gateMsg'); m.classList.add('hidden'); if(!k){m.textContent='Enter the admin key.';m.classList.remove('hidden');return;} try{await unlockWith(k); $('connect').click();}catch(e){m.textContent=e.message||'Access denied.';m.classList.remove('hidden');}}
+$('gateKey').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gateBtn').click();}});
+$('lockBtn').onclick=()=>{API='';KEY='';$('key').value='';$('gateKey').value='';$('workspace').classList.add('hidden');$('adminMain').classList.add('hidden');$('gate').style.display='flex';$('gateMsg').classList.add('hidden');};
 $('connect').onclick=async()=>{try{API=($('api').value.trim()||((window.BAD_GLITCH_CONFIG||{}).API_BASE)||'').replace(/\/+$/,'');KEY=$('key').value.trim();if(!API||!KEY)throw Error('Enter API URL and admin key.');await loadCourses();await loadExamSims();$('workspace').classList.remove('hidden');note('Connected to Home Labs administration.')}catch(e){note(e.message,'err')}}
 $('createCourse').onclick=async()=>{try{const d={courseId:$('cid').value.trim().toLowerCase(),name:$('cname').value.trim(),title:$('ctitle').value.trim(),provider:$('provider').value,instructor:$('instructor').value,icon:$('icon').value,description:$('description').value};await api('/api/home-labs/admin/courses',{method:'POST',body:JSON.stringify(d)});note('Course created.');await loadCourses()}catch(e){note(e.message,'err')}}
 $('addResource').onclick=async()=>{try{const id=$('rcourse').value;if(!id)throw Error('Create/select a course first.');const parent=$('parent').value.trim();const d={resourceType:$('rtype').value,sectionKind:$('kind').value,parentResourceId:parent?Number(parent):null,number:$('number').value,title:$('rtitle').value.trim(),sortOrder:Number($('sort').value)||0,url:$('url').value.trim()||null,description:$('rdesc').value};if(d.url&&!/^https:\/\//i.test(d.url))throw Error('Use an HTTPS resource URL.');const r=await api('/api/home-labs/admin/courses/'+id+'/resources',{method:'POST',body:JSON.stringify(d)});note('Resource published. New resource ID: '+r.resource.id);loadResources(id)}catch(e){note(e.message,'err')}}
