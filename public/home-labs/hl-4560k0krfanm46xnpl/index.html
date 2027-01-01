@@ -58,12 +58,48 @@ CODE-TWO"></textarea><div class="actions"><button id="importVouchers">Import cod
 </div></main>
 <script src="/home-labs/config.js"></script><script>
 let API='',KEY='',COURSES=[],EXAMS=[];
+const EXAM_CERTS=[
+ {id:'cehv13',name:'CEHv13',extra:'EC-Council'},
+ {id:'network-plus',name:'CompTIA Network+',extra:'Networking'},
+ {id:'security-plus',name:'CompTIA Security+',extra:'SY0-701'},
+ {id:'cysa-plus',name:'CompTIA CySA+',extra:'Cybersecurity Analyst'},
+ {id:'linux-plus',name:'CompTIA Linux+',extra:'Linux Administration'}
+];
+const EXAM_CATALOG=EXAM_CERTS.flatMap(c=>[
+ {id:c.id+'-exam',slug:c.id+'-exam',name:c.name+' Exam Simulator',cert:c.name,course_id:c.id,access_url:'/exams/'+c.id+'/index.html',is_active:true},
+ {id:c.id+'-practice',slug:c.id+'-practice',name:c.name+' Practice',cert:c.name,course_id:c.id,access_url:'/exams/'+c.id+'-practice/index.html',is_active:true}
+]);
 const $=id=>document.getElementById(id);
 function note(message,type='ok'){const n=$('notice');n.className='notice '+type;n.textContent=message;n.classList.remove('hidden')}
 async function api(path,options={}){const res=await fetch(API+path,{...options,headers:{'Content-Type':'application/json','x-admin-key':KEY,...options.headers}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw Error(data.message||data.error||('HTTP '+res.status));return data}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function targetInfo(){const t=$('vtarget').value; if(t==='exam_sim'){const id=$('vexam').value; const ex=EXAMS.find(x=>String(x.id||x.exam_sim_id||x.slug)===String(id))||{}; return {type:'exam_sim', id, name:ex.name||ex.title||id, base:'/api/home-labs/admin/exam-sims/'+encodeURIComponent(id)}} const id=$('vcourse').value; const c=COURSES.find(x=>x.course_id===id)||{}; return {type:'course', id, name:c.name||id, base:'/api/home-labs/admin/courses/'+encodeURIComponent(id)}}
-function fillTargets(){const cv=$('vcourse').value, ev=$('vexam').value; $('vcourse').innerHTML=COURSES.filter(c=>c.is_active!==false).map(c=>'<option value="'+esc(c.course_id)+'">'+esc(c.name)+' ('+esc(c.course_id)+')</option>').join(''); $('rcourse').innerHTML=$('vcourse').innerHTML; if(cv) $('vcourse').value=cv; if($('rcourse').options.length&&cv) $('rcourse').value=cv; $('vexam').innerHTML=EXAMS.filter(e=>e.is_active!==false).map(e=>{const id=e.id||e.exam_sim_id||e.slug; return '<option value="'+esc(id)+'">'+esc(e.name||e.title||e.slug)+' ('+esc(e.slug||id)+')</option>'}).join('')||'<option value="">(no exam simulations yet)</option>'; if(ev) $('vexam').value=ev; const cs=$('escourse'); const cur=cs.value; cs.innerHTML='<option value="">(none)</option>'+COURSES.filter(c=>c.is_active!==false).map(c=>'<option value="'+esc(c.course_id)+'">'+esc(c.name)+' ('+esc(c.course_id)+')</option>').join(''); if(cur) cs.value=cur; syncTargetUI();}
+function targetInfo(){const t=$('vtarget').value; if(t==='exam_sim'){const id=$('vexam').value; const ex=(EXAMS&&EXAMS.length?EXAMS:EXAM_CATALOG).find(x=>String(x.id||x.exam_sim_id||x.slug)===String(id))||{}; return {type:'exam_sim', id, name:ex.name||ex.title||id, base:'/api/home-labs/admin/exam-sims/'+encodeURIComponent(id)}} const id=$('vcourse').value; const c=COURSES.find(x=>x.course_id===id)||{}; return {type:'course', id, name:c.name||id, base:'/api/home-labs/admin/courses/'+encodeURIComponent(id)}}
+function optionTags(items,valKey,labelFn){
+ return items.map(x=>{const v=String(x[valKey]??'');return '<option value="'+esc(v)+'">'+esc(labelFn(x))+'</option>'}).join('');
+}
+function examOptions(){
+ const list=(EXAMS&&EXAMS.length?EXAMS:EXAM_CATALOG).filter(e=>e.is_active!==false);
+ return '<optgroup label="Your exam certifications">'+optionTags(list,'id',e=>(e.name||e.title||e.slug)+' ('+(e.cert||e.slug||e.id)+')')+'</optgroup>';
+}
+function linkedCourseOptions(){
+ const certs='<optgroup label="Exam certifications (courses with exams)">'+optionTags(EXAM_CERTS,'id',c=>c.name+' · '+c.extra)+'</optgroup>';
+ const labs=COURSES.filter(c=>c.is_active!==false);
+ return certs+(labs.length?'<optgroup label="Home Labs courses">'+optionTags(labs,'course_id',c=>c.name+' ('+c.course_id+')')+'</optgroup>':'');
+}
+function setSelect(sel,val){if(!val)return;for(const o of sel.options){if(o.value===val){sel.value=val;return;}}}
+function fillTargets(){
+ const cv=$('vcourse').value, ev=$('vexam').value;
+ const courseOpts=optionTags(COURSES.filter(c=>c.is_active!==false),'course_id',c=>c.name+' ('+c.course_id+')');
+ $('vcourse').innerHTML=courseOpts;
+ $('rcourse').innerHTML=courseOpts;
+ setSelect($('vcourse'),cv);setSelect($('rcourse'),cv);
+ $('vexam').innerHTML=examOptions();
+ setSelect($('vexam'),ev);
+ const cs=$('escourse');const cur=cs.value;
+ cs.innerHTML='<option value="">(none)</option>'+linkedCourseOptions();
+ setSelect(cs,cur);
+ syncTargetUI();
+}
 function syncTargetUI(){const t=$('vtarget').value; const isExam=t==='exam_sim'; $('vcourse').classList.toggle('hidden',isExam); $('vexam').classList.toggle('hidden',!isExam); $('vtargetLabel').textContent=isExam?'Exam simulation':'Course';}
 $('vtarget').onchange=syncTargetUI;
 
@@ -71,7 +107,7 @@ async function loadCourses(){const d=await api('/api/home-labs/admin/courses');C
 async function loadResources(id){const d=await api('/api/home-labs/admin/courses/'+id+'/resources');const items=d.resources||[];$('resourceList').innerHTML='<h3>'+esc(id)+' resources</h3>'+items.map(r=>'<div class="row"><div><b>#'+r.id+' · '+esc(r.resource_type)+' · '+esc(r.title)+'</b><br><small>Parent: '+(r.parent_resource_id??'root')+' · '+(r.is_active?'Active':'Archived')+' · '+esc(r.url||'No URL')+'</small></div><div class="actions"><button data-edit-resource="'+r.id+'">Edit</button><button class="danger" data-hide="'+r.id+'">Archive</button></div></div>').join('');$('resourceList').querySelectorAll('[data-edit-resource]').forEach(b=>b.onclick=async()=>{const r=items.find(x=>String(x.id)===b.dataset.editResource);const title=prompt('Resource title',r.title);if(title===null)return;const url=prompt('HTTPS URL (leave blank for coming soon)',r.url||'');if(url===null)return;const description=prompt('Description',r.description||'');if(description===null)return;const number=prompt('Number / label',r.number||'');if(number===null)return;await api('/api/home-labs/admin/resources/'+r.id,{method:'PATCH',body:JSON.stringify({title,url:url.trim()||null,description,number})});note('Resource updated.');loadResources(id)});$('resourceList').querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{await api('/api/home-labs/admin/resources/'+b.dataset.hide,{method:'DELETE'});note('Resource archived.');loadResources(id)})}
 
 // Exam simulations (new backend endpoints; UI degrades gracefully if not deployed yet)
-async function loadExamSims(){try{const d=await api('/api/home-labs/admin/exam-sims');EXAMS=d.examSims||d.exam_sims||d.items||[];}catch(e){EXAMS=[];$('examSims').innerHTML='<p class="muted">Exam simulations API not available yet ('+esc(e.message)+'). You can still use course vouchers below.</p>';fillTargets();return;}
+async function loadExamSims(){try{const d=await api('/api/home-labs/admin/exam-sims');EXAMS=d.examSims||d.exam_sims||d.items||[];}catch(e){EXAMS=EXAM_CATALOG;$('examSims').innerHTML='<p class="muted">Showing your published exam catalog ('+EXAM_CATALOG.length+' exams across 5 certifications). Backend exam-simulations API is not deployed yet ('+esc(e.message)+').</p>'+EXAM_CATALOG.map(x=>'<div class="row"><div><b>'+esc(x.name)+'</b> <small>'+esc(x.cert)+' · '+esc(x.slug)+'</small><br><small>'+esc(x.access_url)+'</small></div></div>').join('');fillTargets();return;}
   $('examSims').innerHTML=EXAMS.map(e=>{const id=e.id||e.exam_sim_id||e.slug; return '<div class="row"><div><b>'+esc(e.name||e.title||e.slug)+'</b> <small>'+esc(e.slug||id)+' · '+(e.course_id?('course: '+esc(e.course_id)):'standalone')+' · '+(e.is_active===false?'Archived':'Active')+'</small><br><small>'+esc(e.access_url||'No access URL (coming soon)')+'</small></div><div class="actions"><button data-edit-exam="'+esc(id)+'">Edit</button><button class="danger" data-archive-exam="'+esc(id)+'">'+(e.is_active===false?'Archived':'Archive')+'</button></div></div>'}).join('')||'<p>No exam simulations yet.</p>';fillTargets();
   $('examSims').querySelectorAll('[data-edit-exam]').forEach(b=>b.onclick=async()=>{const e=EXAMS.find(x=>String(x.id||x.exam_sim_id||x.slug)===String(b.dataset.editExam));if(!e)return;const name=prompt('Name',e.name||'');if(name===null)return;const title=prompt('Title',e.title||name);if(title===null)return;const access_url=prompt('Access URL (HTTPS, blank for none)',e.access_url||'');if(access_url===null)return;const description=prompt('Description',e.description||'');if(description===null)return;const course_id=prompt('Linked course id (blank for none)',e.course_id||'');if(course_id===null)return;const id=e.id||e.exam_sim_id||e.slug;await api('/api/home-labs/admin/exam-sims/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({name,title,description,course_id:course_id.trim()||null,access_url:access_url.trim()||null})});note('Exam simulation updated.');loadExamSims()});
   $('examSims').querySelectorAll('[data-archive-exam]').forEach(b=>b.onclick=async()=>{await api('/api/home-labs/admin/exam-sims/'+encodeURIComponent(b.dataset.archiveExam),{method:'DELETE'});note('Exam simulation archived.');loadExamSims()});}
