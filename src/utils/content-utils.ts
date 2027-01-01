@@ -110,7 +110,8 @@ export async function getCategoryList(): Promise<Category[]> {
 	return rootCategories
 		.map((category) => ({
 			name: category,
-			count: countMap[category],
+			// eXam Simulation is a standalone category page with 10 exams, not a post list
+			count: category === "eXam Simulation" ? 10 : countMap[category],
 		}))
 		.filter((category) => category.count > 0);
 }
