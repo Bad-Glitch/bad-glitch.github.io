@@ -48,8 +48,10 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{backgrou
 <section class="panel"><h2>Exam Simulations</h2><p class="muted">Manage exam simulation products (separate from course labs). Generate vouchers for them from the same place below.</p>
 <div class="grid"><div><label>Simulation ID (slug, e.g. oscp-exam-sim)</label><input id="esid" placeholder="oscp-exam-sim"></div><div><label>Display name</label><input id="esname" placeholder="OSCP Exam Simulation"></div><div><label>Title</label><input id="estitle" placeholder="OSCP Exam Simulation"></div><div><label>Linked course (optional)</label><select id="escourse"><option value="">(none)</option></select></div><div><label>Access URL (HTTPS, optional)</label><input id="esurl" placeholder="https://..."></div><div><label>Description</label><input id="esdesc" placeholder=""></div></div>
 <div class="actions"><button class="primary" id="createExamSim">Create / save exam simulation</button><button id="refreshExamSims">Refresh</button></div><div id="examSims"></div></section>
-<section class="panel"><h2>Generate one-time vouchers</h2><p class="muted">Central place for course and exam-simulation vouchers (replaces the Excel sheet).</p>
-<div class="grid"><div><label>Target type</label><select id="vtarget"><option value="course">Course (Home Labs)</option><option value="exam_sim">Exam Simulation</option></select></div><div><label id="vtargetLabel">Course</label><select id="vcourse"></select><select id="vexam" class="hidden"></select></div><div><label>Number of codes (1–500)</label><input id="vcount" type="number" min="1" max="500" value="10"></div><div><label>Expiry (optional)</label><input id="expiry" type="datetime-local"></div></div>
+<section class="panel"><h2>Generate one-time vouchers</h2><p class="muted">Pick a course or exam — everything else fills in automatically. Then click Generate.</p>
+<div class="grid"><div><label>Course / Exam</label><select id="vtargetAll"></select></div><div><label>Number of codes (1–500)</label><input id="vcount" type="number" min="1" max="500" value="10"></div><div><label>Expiry (optional)</label><input id="expiry" type="datetime-local"></div></div>
+<p class="muted" id="readySummary"></p>
+<div class="hidden"><label>Target type</label><select id="vtarget"><option value="course">Course (Home Labs)</option><option value="exam_sim">Exam Simulation</option></select><label id="vtargetLabel">Course</label><select id="vcourse"></select><select id="vexam" class="hidden"></select></div>
 <div class="actions"><button class="primary" id="generate">Generate vouchers</button><button id="loadVouchers">Show voucher status</button></div>
 <div style="margin-top:14px;border-top:1px solid #28334b;padding-top:14px"><label>Import existing codes from Excel/CSV (one code per line, or CSV with a <code>code</code> column; optional <code>expires_at</code>)</label><textarea id="importCodes" rows="4" placeholder="CODE-ONE
 CODE-TWO"></textarea><div class="actions"><button id="importVouchers">Import codes</button></div></div>
@@ -99,9 +101,50 @@ function fillTargets(){
  cs.innerHTML='<option value="">(none)</option>'+linkedCourseOptions();
  setSelect(cs,cur);
  syncTargetUI();
+ fillUnifiedTarget();
 }
+function fillUnifiedTarget(){
+ const prev=$('vtargetAll').value;
+ const exams=(EXAMS&&EXAMS.length?EXAMS:EXAM_CATALOG).filter(e=>e.is_active!==false);
+ const courses=COURSES.filter(c=>c.is_active!==false);
+ const examOpts=exams.map(e=>{const id=String(e.id||e.exam_sim_id||e.slug);return '<option value="exam_sim:'+esc(id)+'">'+esc(e.name||e.title||e.slug)+(e.cert?' · '+esc(e.cert):'')+'</option>'}).join('');
+ const courseOpts=courses.map(c=>'<option value="course:'+esc(c.course_id)+'">'+esc(c.name)+' ('+esc(c.course_id)+')</option>').join('');
+ $('vtargetAll').innerHTML=(courseOpts?'<optgroup label="Home Labs courses">'+courseOpts+'</optgroup>':'')+(examOpts?'<optgroup label="Exam simulations">'+examOpts+'</optgroup>':'');
+ setSelect($('vtargetAll'),prev);
+ if(!$('vtargetAll').value&&$('vtargetAll').options.length)$('vtargetAll').selectedIndex=0;
+ applyUnifiedTarget();
+}
+function applyUnifiedTarget(){
+ const [type,id]=String($('vtargetAll').value||'').split(':');
+ if(type==='exam_sim'){$('vtarget').value='exam_sim';setSelect($('vexam'),id);}
+ else if(type==='course'){$('vtarget').value='course';setSelect($('vcourse'),id);}
+ syncTargetUI();
+ const t=targetInfo();
+ const n=Math.max(1,Math.min(500,Number($('vcount').value)||10));
+ $('readySummary').textContent='Ready: '+t.name+' · '+n+' code(s)'+($('expiry').value?(' · expires '+$('expiry').value):' · no expiry')+(t.type==='exam_sim'?' · Exam-sim backend API not deployed yet':'');
+}
+$('vtargetAll').onchange=applyUnifiedTarget;
+$('vcount').oninput=applyUnifiedTarget;
+$('expiry').onchange=applyUnifiedTarget;
 function syncTargetUI(){const t=$('vtarget').value; const isExam=t==='exam_sim'; $('vcourse').classList.toggle('hidden',isExam); $('vexam').classList.toggle('hidden',!isExam); $('vtargetLabel').textContent=isExam?'Exam simulation':'Course';}
 $('vtarget').onchange=syncTargetUI;
+$('escourse').onchange=()=>{
+ const val=$('escourse').value; if(!val)return;
+ const cert=EXAM_CERTS.find(c=>c.id===val); const lab=COURSES.find(c=>c.course_id===val);
+ if(cert){
+  $('esid').value=cert.id+'-exam';
+  $('esname').value=cert.name+' Exam Simulator';
+  $('estitle').value=cert.name+' Exam Simulator';
+  $('esurl').value='https://bad-glitch.github.io/exams/'+cert.id+'/index.html';
+  $('esdesc').value=cert.name+' certification examination simulation ('+cert.extra+').';
+ }else if(lab){
+  $('esid').value=lab.course_id+'-exam-sim';
+  $('esname').value=(lab.name||lab.course_id)+' Exam Simulation';
+  $('estitle').value=(lab.title||lab.name||lab.course_id)+' Exam Simulation';
+  $('esurl').value='';
+  $('esdesc').value=lab.description||'';
+ }
+};
 
 async function loadCourses(){const d=await api('/api/home-labs/admin/courses');COURSES=d.courses||[];$('courses').innerHTML=COURSES.map(c=>'<div class="row"><div><b>'+esc(c.name)+'</b> <small>'+esc(c.course_id)+' · '+(c.resources??0)+' resources · '+(c.active_students??0)+' active students · '+(c.is_active?'Active':'Archived')+'</small></div><div class="actions"><button data-res="'+esc(c.course_id)+'">List resources</button><button data-edit-course="'+esc(c.course_id)+'">Edit</button><button data-archive="'+esc(c.course_id)+'" class="danger">'+(c.is_active?'Archive':'Archived')+'</button></div></div>').join('')||'<p>No courses yet.</p>';fillTargets();$('courses').querySelectorAll('[data-edit-course]').forEach(b=>b.onclick=async()=>{const c=COURSES.find(x=>x.course_id===b.dataset.editCourse);const name=prompt('Course display name',c.name);if(name===null)return;const title=prompt('Course title',c.title);if(title===null)return;const description=prompt('Description',c.description);if(description===null)return;await api('/api/home-labs/admin/courses/'+c.course_id,{method:'PATCH',body:JSON.stringify({name,title,description})});note('Course updated.');loadCourses()});$('courses').querySelectorAll('[data-archive]').forEach(b=>b.onclick=async()=>{await api('/api/home-labs/admin/courses/'+b.dataset.archive,{method:'DELETE'});note('Course archived.');loadCourses()});$('courses').querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>loadResources(b.dataset.res))}
 async function loadResources(id){const d=await api('/api/home-labs/admin/courses/'+id+'/resources');const items=d.resources||[];$('resourceList').innerHTML='<h3>'+esc(id)+' resources</h3>'+items.map(r=>'<div class="row"><div><b>#'+r.id+' · '+esc(r.resource_type)+' · '+esc(r.title)+'</b><br><small>Parent: '+(r.parent_resource_id??'root')+' · '+(r.is_active?'Active':'Archived')+' · '+esc(r.url||'No URL')+'</small></div><div class="actions"><button data-edit-resource="'+r.id+'">Edit</button><button class="danger" data-hide="'+r.id+'">Archive</button></div></div>').join('');$('resourceList').querySelectorAll('[data-edit-resource]').forEach(b=>b.onclick=async()=>{const r=items.find(x=>String(x.id)===b.dataset.editResource);const title=prompt('Resource title',r.title);if(title===null)return;const url=prompt('HTTPS URL (leave blank for coming soon)',r.url||'');if(url===null)return;const description=prompt('Description',r.description||'');if(description===null)return;const number=prompt('Number / label',r.number||'');if(number===null)return;await api('/api/home-labs/admin/resources/'+r.id,{method:'PATCH',body:JSON.stringify({title,url:url.trim()||null,description,number})});note('Resource updated.');loadResources(id)});$('resourceList').querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{await api('/api/home-labs/admin/resources/'+b.dataset.hide,{method:'DELETE'});note('Resource archived.');loadResources(id)})}
