@@ -24,6 +24,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const notesUrl = entry.body?.match(/\]\((\/courses\/[^)\s]+)\)/)?.[1] || null;
 const { Content, headings } = await entry.render();
 const { remarkPluginFrontmatter } = await entry.render();
 
@@ -134,23 +135,33 @@ const jsonLd = {
 				/>
 			)}
 
-			<!-- Post Content -->
+			<!-- Full module notes link -->
 			{
-				entry.data.course === "eAIS" ? (
-					<div class="mb-6 w-full overflow-hidden rounded-xl">
-						<iframe
-							srcdoc={entry.body}
-							title={entry.data.title}
-							class="block w-full border-0"
-							style="min-height: 1200px;"
-						></iframe>
+				entry.data.course && notesUrl && (
+					<div class="card-base mb-6 rounded-xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 onload-animation">
+						<div>
+							<div class="font-bold text-lg text-black/90 dark:text-white/90">
+								Full module notes
+							</div>
+							<div class="text-sm text-black/60 dark:text-white/60 mt-1">
+								The complete illustrated notes for this module are hosted separately.
+							</div>
+						</div>
+						<a
+							href={notesUrl}
+							class="btn-regular rounded-xl px-5 py-3 font-bold whitespace-nowrap text-center"
+							style="color: var(--primary);"
+						>
+							Open full module notes →
+						</a>
 					</div>
-				) : (
-					<Markdown class="mb-6 markdown-content onload-animation">
-						<Content />
-					</Markdown>
 				)
 			}
+
+			<!-- Post Content -->
+			<Markdown class="mb-6 markdown-content onload-animation">
+				<Content />
+			</Markdown>
 
 			<!-- License -->
 			{licenseConfig.enable && (
