@@ -26,7 +26,7 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.voucher{backgrou
   </div>
 </div>
 <main id="adminMain" class="hidden">
-<header><div><h1>Bad Glitch · Home Labs Console</h1><small>Manage course content, vouchers and student access</small></div><a href="/home-labs/" style="color:#eab2c0">Open Student Portal ↗</a></header>
+<header><div><h1>Bad Glitch · Home Labs Console</h1><small>Manage course content, vouchers and student access</small></div><a href="/home-labs/" style="color:#eab2c0">Open Student Portal ↗</a><button id="lockBtn" type="button">Lock</button></header>
 <section class="panel" id="auth"><h2>Administrator authentication</h2><p>Enter the private API key. It stays in this page's memory and is not stored in the browser.</p>
 <label for="api">API Base URL</label><input id="api" type="url" placeholder="https://your-existing-back4app-container-url">
 <label for="key">Admin API Key</label><input id="key" type="password" autocomplete="off" placeholder="ADMIN_API_KEY">
@@ -89,18 +89,26 @@ $('loadVouchers').onclick=async()=>{try{const target=targetInfo(); if(!target.id
 $('loadStudents').onclick=async()=>{try{const d=await api('/api/home-labs/admin/students');const list=d.students||[];$('students').innerHTML=list.map(s=>'<div class="row"><div><b>'+esc(s.student_email)+'</b><br><small>'+(s.target_type==='exam_sim'?'Exam sim':'Course')+': '+esc(s.exam_sim_name||s.exam_sim_id||s.course_id||'')+' · Entitlement #'+esc(s.id)+' · '+(s.revoked_at?'Revoked':'Active')+(s.target_type==='exam_sim'&&s.course_id?' · course: '+esc(s.course_id):'')+'</small></div>'+(s.revoked_at?'':'<button class="danger" data-revoke="'+esc(s.id)+'">Revoke access</button>')+'</div>').join('')||'<p>No student access records.</p>';$('students').querySelectorAll('[data-revoke]').forEach(b=>b.onclick=async()=>{if(!confirm('Revoke this student access and active sessions?'))return;await api('/api/home-labs/admin/students/'+b.dataset.revoke+'/revoke',{method:'POST',body:'{}'});note('Student access revoked.');$('loadStudents').click()})}catch(e){note(e.message,'err')}}
 
 
-async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-const GATE_KEY_HASH='771e57472e9722365aedce524c45d2bf119566a66a928cc67db2340c6ec95ffa';
-const GATE_TRIES_KEY='bg_hl_gate';
+const GATE_TRIES_KEY='bg_hl_gate_v2';
 function gateState(){try{return JSON.parse(sessionStorage.getItem(GATE_TRIES_KEY)||'{"n":0,"until":0}')}catch{return {n:0,until:0}}}
 function setGateState(v){try{sessionStorage.setItem(GATE_TRIES_KEY,JSON.stringify(v))}catch{}}
 function gateWaitMs(){const s=gateState(); const now=Date.now(); if(s.until&&now<s.until) return s.until-now; return 0;}
 function gateFail(){const s=gateState(); s.n=(s.n||0)+1; const delays=[0,0,2000,5000,15000,30000,60000,120000]; const d=delays[Math.min(s.n,delays.length-1)]||120000; s.until=Date.now()+d; setGateState(s); return d;}
 function gateReset(){setGateState({n:0,until:0});}
-async function unlockWith(key){const h=await sha256Hex(key); if(h!==GATE_KEY_HASH) throw Error('Invalid admin key.'); gateReset(); $('gate').style.display='none'; $('adminMain').classList.remove('hidden'); $('api').value=((window.BAD_GLITCH_CONFIG||{}).API_BASE)||''; $('key').value=key; return true;}
-$('gateBtn').onclick=async()=>{const k=$('gateKey').value.trim(); const m=$('gateMsg'); m.classList.add('hidden'); const w=gateWaitMs(); if(w>0){m.textContent='Too many attempts. Try again in '+Math.ceil(w/1000)+'s.';m.classList.remove('hidden');return;} if(!k){m.textContent='Enter the admin key.';m.classList.remove('hidden');return;} try{await unlockWith(k); $('connect').click();}catch(e){const d=gateFail(); m.textContent=(e.message||'Access denied.')+(d>0?' Wait '+Math.ceil(d/1000)+'s before next try.':''); m.classList.remove('hidden'); $('gateKey').value='';}}
+async function unlockWith(key){
+ const base=(($('api').value.trim()||((window.BAD_GLITCH_CONFIG||{}).API_BASE)||'')).replace(/\/+$/,'');
+ if(!base) throw Error('API base URL is not configured.');
+ const res=await fetch(base+'/api/home-labs/admin/courses',{headers:{'x-admin-key':key}});
+ if(!res.ok) throw Error(res.status===401||res.status===403?'Invalid admin key.':'Authentication failed (HTTP '+res.status+').');
+ gateReset(); API=base; KEY=key;
+ $('gate').style.display='none'; $('adminMain').classList.remove('hidden');
+ $('api').value=base; $('key').value=key;
+ await loadCourses(); await loadExamSims(); $('workspace').classList.remove('hidden');
+ return true;
+}
+$('gateBtn').onclick=async()=>{const k=$('gateKey').value.trim(); const m=$('gateMsg'); m.classList.add('hidden'); const w=gateWaitMs(); if(w>0){m.textContent='Too many attempts. Try again in '+Math.ceil(w/1000)+'s.';m.classList.remove('hidden');return;} if(!k){m.textContent='Enter the admin key.';m.classList.remove('hidden');return;} try{await unlockWith(k);}catch(e){const d=gateFail(); m.textContent=(e.message||'Access denied.')+(d>0?' Wait '+Math.ceil(d/1000)+'s before next try.':''); m.classList.remove('hidden'); $('gateKey').value='';}}
 $('gateKey').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gateBtn').click();}});
-$('lockBtn').onclick=()=>{API='';KEY='';$('key').value='';$('gateKey').value='';$('workspace').classList.add('hidden');$('adminMain').classList.add('hidden');$('gate').style.display='flex';$('gateMsg').classList.add('hidden');};
+if($('lockBtn')) $('lockBtn').onclick=()=>{API='';KEY='';$('key').value='';$('gateKey').value='';$('workspace').classList.add('hidden');$('adminMain').classList.add('hidden');$('gate').style.display='flex';$('gateMsg').classList.add('hidden');};
 $('connect').onclick=async()=>{try{API=($('api').value.trim()||((window.BAD_GLITCH_CONFIG||{}).API_BASE)||'').replace(/\/+$/,'');KEY=$('key').value.trim();if(!API||!KEY)throw Error('Enter API URL and admin key.');await loadCourses();await loadExamSims();$('workspace').classList.remove('hidden');note('Connected to Home Labs administration.')}catch(e){note(e.message,'err')}}
 $('createCourse').onclick=async()=>{try{const d={courseId:$('cid').value.trim().toLowerCase(),name:$('cname').value.trim(),title:$('ctitle').value.trim(),provider:$('provider').value,instructor:$('instructor').value,icon:$('icon').value,description:$('description').value};await api('/api/home-labs/admin/courses',{method:'POST',body:JSON.stringify(d)});note('Course created.');await loadCourses()}catch(e){note(e.message,'err')}}
 $('addResource').onclick=async()=>{try{const id=$('rcourse').value;if(!id)throw Error('Create/select a course first.');const parent=$('parent').value.trim();const d={resourceType:$('rtype').value,sectionKind:$('kind').value,parentResourceId:parent?Number(parent):null,number:$('number').value,title:$('rtitle').value.trim(),sortOrder:Number($('sort').value)||0,url:$('url').value.trim()||null,description:$('rdesc').value};if(d.url&&!/^https:\/\//i.test(d.url))throw Error('Use an HTTPS resource URL.');const r=await api('/api/home-labs/admin/courses/'+id+'/resources',{method:'POST',body:JSON.stringify(d)});note('Resource published. New resource ID: '+r.resource.id);loadResources(id)}catch(e){note(e.message,'err')}}
