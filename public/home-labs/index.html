@@ -143,10 +143,12 @@ input.code{font-family:var(--mono);letter-spacing:.14em;font-size:1.05rem;border
 const API_BASE=(window.BAD_GLITCH_CONFIG&&window.BAD_GLITCH_CONFIG.API_BASE||'').replace(/\/+$/,'');
 const ACCESS_ENDPOINT='/labs/access';
 const SESSION_ENDPOINT='/api/home-labs/sessions/current';
+const LOGOUT_ENDPOINT='/api/home-labs/sessions/logout';
 const SESSION_STORAGE_KEY='bg_home_labs_session';
 function savedSession(){try{return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)||'null')}catch{return null}}
 function saveSession(token,email){try{localStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify({token,email}))}catch{}}
 function clearSession(){try{localStorage.removeItem(SESSION_STORAGE_KEY)}catch{}}
+async function serverLogout(){const saved=savedSession(); if(!API_BASE||!saved||!saved.token) return; try{await fetch(API_BASE+LOGOUT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-session-token':saved.token},body:'{}'})}catch{}}
 async function restoreStudentSession(){
  const saved=savedSession();
  if(!API_BASE||!saved||!saved.token)return false;
@@ -154,7 +156,7 @@ async function restoreStudentSession(){
   const res=await fetch(API_BASE+SESSION_ENDPOINT,{headers:{'x-session-token':saved.token}});
   if(!res.ok){clearSession();return false}
   const data=normalizeAccess(await res.json());
-  if(!data.courses.length){clearSession();return false}
+  if(!data.courses.length && !data.examSims.length){clearSession();return false}
   showDashboard(data,data.email||saved.email||'');return true;
  }catch{return false}
 }
@@ -173,7 +175,7 @@ async function requestLabAccess(email,code){
 
 /* UI */
 function normalizeAccess(d){
- const st=r=>{r=r||{};const u=r.downloadUrl||r.url||'';return{status:u?'available':(r.status==='unavailable'?'unavailable':'coming_soon'),url:u}};
+ const st=r=>{r=r||{};const u=r.downloadUrl||r.url||r.accessUrl||r.access_url||'';return{status:u?'available':(r.status==='unavailable'?'unavailable':'coming_soon'),url:u}};
  const courses=((d&&d.courses)||[]).map(c=>{
   const all=(c.labs||[]).map(l=>({id:String(l.id),number:l.number||'',title:l.title||'',description:l.description||'',moduleId:l.moduleId||null,...st(l)}));
   const modules=(c.modules||[]).map(m=>({id:String(m.id),number:String(m.number||''),title:String(m.title||''),description:m.description||'',pdf:st(m.pdf),lab:m.lab===undefined||m.lab===null?null:st(m.lab),labs:all.filter(l=>l.moduleId===String(m.id))}));
@@ -181,7 +183,8 @@ function normalizeAccess(d){
   const sections=(c.sections||[]).map(s=>({id:String(s.id),kind:s.kind||'files',title:s.title||'',emptyText:s.emptyText||'',items:(s.items||[]).map(i=>({id:String(i.id),title:i.title||'',description:i.description||'',difficulty:i.difficulty||'',...st(i)}))}));
   return{id:String(c.id),name:c.name||c.id,title:c.title||'',provider:c.provider||'',instructor:c.instructor||'',description:c.description||'',icon:c.icon||'shield',modules,unassigned:all.filter(l=>!ids.includes(l.moduleId)),sections};
  });
- return{email:String((d&&d.email)||''),courses,sessionToken:String((d&&d.sessionToken)||'')};
+ const examSims=((d&&(d.examSimulations||d.exam_sims||d.examSims))||[]).map(e=>({id:String(e.id||e.slug||''),name:e.name||e.title||e.id||'Exam Simulation',title:e.title||e.name||'',description:e.description||'',courseId:e.courseId||e.course_id||'',...st(e)}));
+ return{email:String((d&&d.email)||''),courses,examSims,sessionToken:String((d&&d.sessionToken)||'')};
 }
 function fmtSize(b){return''}
 
@@ -262,14 +265,16 @@ function examSimulationForCourse(c){
 }
 function ExamSimSection(c){
  if(ST.preview)return'';
- const sim=examSimulationForCourse(c);
- if(!sim)return'';
+ const granted=(ST.data.examSims||[]).filter(e=>!e.courseId || e.courseId===c.id || e.courseId===c.name.toLowerCase());
+ const sims=granted.length?granted:(ST.data.examSims&&ST.data.examSims.length?[]:[examSimulationForCourse(c)].filter(Boolean));
+ if(!sims.length)return'';
+ const cards=sims.map(sim=>`<article class="sim-card">
+   <div class="sim-info"><span class="ico sm">${ic('term',20)}</span><div class="sim-text"><h3>${esc(sim.title)}</h3><p>${esc(sim.description)}</p></div></div>
+   ${sim.url?`<a class="btn primary sim-action" href="${esc(sim.url)}" target="_blank" rel="noopener noreferrer">${granted.length?'Open simulation':'Request Access'}</a>`:'<span class="pill sim-status">Coming Soon</span>'}
+  </article>`).join('');
  return`<section class="blk" id="s-additional-resources">
   <div class="sechead"><h2>Additional Resources</h2></div>
-  <div class="sim-grid"><article class="sim-card">
-   <div class="sim-info"><span class="ico sm">${ic('term',20)}</span><div class="sim-text"><h3>${esc(sim.title)}</h3><p>${esc(sim.description)}</p></div></div>
-   ${sim.url?`<a class="btn primary sim-action" href="${esc(sim.url)}" target="_blank" rel="noopener noreferrer">Request Access</a>`:'<span class="pill sim-status">Coming Soon</span>'}
-  </article></div>
+  <div class="sim-grid">${cards}</div>
  </section>`;
 }
 
@@ -284,13 +289,18 @@ function bindHeader(){
  document.getElementById('nh').onclick=renderHome;
  document.getElementById('lo').onclick=logoutStudent;
 }
-function logoutStudent(){clearSession();ST.data=null;showAccess()}
+async function logoutStudent(){const b=document.getElementById('lo'); if(b){b.disabled=true;b.textContent='Logging out…';} await serverLogout(); clearSession();ST.data=null;showAccess()}
 function showDashboard(data,email,preview=false){document.body.classList.add('in');ST={data:{...data,email:data.email||email},preview};renderHome()}
+function ExamSimCard(e){return`<article class="cc"><span class="ico">${ic('term',24)}</span><h3>${esc(e.name)}</h3><div class="ct">${esc(e.title||'Exam Simulation')}</div><p>${esc(e.description||'Practice exam simulation environment.')}</p><div class="meta">${Status(e)}</div>${e.url?`<a class="btn primary" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${ic('dl',16)}Open simulation</a>`:`<button class="primary" type="button" disabled>Coming soon</button>`}</article>`}
 function renderHome(){
  const cs=ST.data.courses,mods=cs.reduce((s,c)=>s+c.modules.length,0),labs=cs.reduce((s,c)=>s+nLabs(c),0),rdy=cs.reduce((s,c)=>s+readyLabs(c),0);
- app.innerHTML=`${Header()}<section class="welcome"><div><h1>Welcome Back!</h1><p class="lead">Your Cybersecurity Training Library</p><p>Every course you have unlocked is below. Open a course to download each module's study material and practical lab.</p></div></section>
- <div class="stats"><div><b>${cs.length}</b><span>Unlocked courses</span></div><div><b>${mods}</b><span>Modules</span></div><div><b>${labs}</b><span>Labs <em>(${rdy} ready to download)</em></span></div></div>
- <div class="sechead"><h2>My courses</h2></div><div class="grid">${cs.map(CourseCard).join('')}</div><div class="foot">Bad Glitch Home Labs</div>`;
+ const sims=ST.data.examSims||[];
+ app.innerHTML=`${Header()}<section class="welcome"><div><h1>Welcome Back!</h1><p class="lead">Your Cybersecurity Training Library</p><p>Everything you unlocked is below. Open a course for its modules and labs, or open an exam simulation you were granted access to.</p></div></section>
+ <div class="stats"><div><b>${cs.length}</b><span>Unlocked courses</span></div><div><b>${mods}</b><span>Modules</span></div><div><b>${labs}</b><span>Labs <em>(${rdy} ready to download)</em></span></div>${sims.length?`<div><b>${sims.length}</b><span>Exam simulations</span></div>`:''}</div>
+ ${cs.length?`<div class="sechead"><h2>My courses</h2></div><div class="grid">${cs.map(CourseCard).join('')}</div>`:''}
+ ${sims.length?`<div class="sechead" style="margin-top:26px"><h2>Exam simulations</h2></div><div class="grid">${sims.map(ExamSimCard).join('')}</div>`:''}
+ ${!cs.length&&!sims.length?'<div class="empty">No unlocked courses or exam simulations yet.</div>':''}
+ <div class="foot">Bad Glitch Home Labs</div>`;
  bindHeader();app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>renderCourse(b.dataset.open));window.scrollTo(0,0);
 }
 function renderCourse(id){
@@ -330,10 +340,11 @@ function showAccess(state={}){
   go.disabled=true;go.innerHTML='<span class="spin"></span>Verifying…';st.innerHTML='';
   try{
    const data=await requestLabAccess(email,code);
-   if(!data.courses.length)throw new ApiError('This voucher has no labs attached to it. Contact your instructor.',0);
+   if(!data.courses.length && !(data.examSims&&data.examSims.length))throw new ApiError('This voucher has no access attached to it. Contact your instructor.',0);
    if(!data.sessionToken)throw new ApiError('The server did not return a session token. Contact your instructor.',0);
    saveSession(data.sessionToken,email);
-   st.innerHTML=Notice('ok','Access verified. Opening your labs…');
+   const what=(data.examSims&&data.examSims.length&&!data.courses.length)?'exam simulation':'labs';
+   st.innerHTML=Notice('ok','Access verified. Opening your '+what+'…');
    setTimeout(()=>showDashboard(data,email),500);
   }catch(err){
    go.disabled=false;go.textContent='Access labs';
